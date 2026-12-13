@@ -3,6 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
+    <script>
+        // Dismiss the splash when the document is ready, without waiting for external resources.
+        document.addEventListener('DOMContentLoaded', function () {
+            const splash = document.getElementById('app-splash');
+            if (splash) splash.style.display = 'none';
+        });
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>בית המדרש | פורטל לימוד</title>
     <meta name="description"
@@ -32,7 +39,7 @@
     <meta name="twitter:image" content="https://beishamedrish.com/og-image.png">
     <link rel="icon" type="image/png" sizes="32x32" href="logo-remove.png">
     <link rel="apple-touch-icon" href="logo-remove.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=73d3987019f7">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
@@ -267,21 +274,21 @@
     }
     </script>
 
-    <script src="config.js"></script>
-    <script src="books_db.js"></script>
-    <script src="prakim_db.js"></script>
-    <script src="utils.js"></script>
+    <script src="config.js?v=d77e12d4d095"></script>
+    <script src="books_db.js?v=39f62a5bf936"></script>
+    <script src="prakim_db.js?v=a78ee4345127"></script>
+    <script src="utils.js?v=9963610b60dc"></script>
 
-    <script src="api.js"></script>
-    <script src="auth.js"></script>
-    <script src="ui-logic.js"></script>
-    <script src="ui.js"></script>
-    <script src="goals.js"></script>
-    <script src="chavruta.js"></script>
-    <script src="chat.js"></script>
-    <script src="shop.js"></script>
+    <script src="api.js?v=25201709210c"></script>
+    <script src="auth.js?v=92618b2453e7"></script>
+    <script src="ui-logic.js?v=e873db6a7af7"></script>
+    <script src="ui.js?v=06cb35d0fa36"></script>
+    <script src="goals.js?v=3132ca8ecf04"></script>
+    <script src="chavruta.js?v=7c801a51b7cd"></script>
+    <script src="chat.js?v=d391784134cf"></script>
+    <script src="shop.js?v=64d431c3a65b"></script>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=2283fdf50e87"></script>
 
     <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
 
@@ -479,9 +486,9 @@
             opacity: 1;
         }
     </style>
-<link rel="stylesheet" href="material3.css?v=landing-blue-2">
-<script src="material3.js" defer></script>
-<script src="interface-polish.js" defer></script>
+<link rel="stylesheet" href="material3.css?v=f2a1170ca972">
+<script src="material3.js?v=0966e307a227" defer></script>
+<script src="interface-polish.js?v=f93d37397ed1" defer></script>
 </head>
 
 <body class="m3-app">
