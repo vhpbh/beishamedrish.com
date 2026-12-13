@@ -76,7 +76,7 @@ async function init() {
     try {
         const { data: maint } = await supabaseClient.from('system_announcements').select('content').eq('target_type', 'maintenance').maybeSingle();
         if (maint) {
-            document.body.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#0f172a;color:#fff;text-align:center;padding:2rem;font-family:sans-serif;"><div style="font-size:4rem;margin-bottom:1rem;">🔧</div><h1 style="font-size:2rem;font-weight:900;margin-bottom:0.5rem;">בית המדרש</h1><p style="color:#94a3b8;font-size:1.1rem;max-width:400px;line-height:1.6;">${maint.content || 'האתר עובר תחזוקה. נחזור בקרוב!'}</p></div>`;
+            document.body.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:var(--md-primary-container);color:var(--md-ink);text-align:center;padding:2rem;font-family:sans-serif;"><div style="font-size:4rem;margin-bottom:1rem;">🔧</div><h1 style="font-size:2rem;font-weight:900;margin-bottom:0.5rem;">בית המדרש</h1><p style="color:var(--md-muted);font-size:1.1rem;max-width:400px;line-height:1.6;">${maint.content || 'האתר עובר תחזוקה. נחזור בקרוב!'}</p></div>`;
             return;
         }
     } catch(e) {  }
@@ -352,6 +352,7 @@ updateChatBadge();
         localStorage.removeItem('torahApp_goals');
         document.getElementById('auth-overlay').style.display = 'none';
         setupGuestHeader();
+        renderGoals();
         await syncGlobalData();
         startBackgroundServices();
         checkSystemPopup();
@@ -444,7 +445,7 @@ async function checkSystemPopup() {
             if (ann.cta_text && ann.cta_url) {
                 const safeUrl = ann.cta_url.replace(/"/g, '&quot;');
                 ctaHtml = `<br><br><a href="${safeUrl}" target="_blank" rel="noopener noreferrer"
-                    style="display:inline-block;margin-top:8px;padding:8px 18px;background:#f59e0b;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold;">
+                    style="display:inline-block;margin-top:8px;padding:8px 18px;background:var(--md-primary-container);color:var(--md-ink);border-radius:8px;text-decoration:none;font-weight:bold;">
                     ${ann.cta_text}</a>`;
             }
             const announcementId = String(ann.id || ann.created_at);
@@ -473,12 +474,12 @@ async function checkSitePopup() {
         const overlay = document.createElement('div');
         overlay.id = 'site-popup-overlay';
         overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem;';
-        const timerHtml = info.countdown_end ? `<div id="site-popup-timer" style="font-size:1.5rem;font-weight:900;color:#f59e0b;text-align:center;margin:0.75rem 0;letter-spacing:2px;">--:--:--</div>` : '';
-        const linkHtml = info.link_url ? `<a href="${info.link_url}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:0.5rem;padding:10px 20px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-radius:10px;text-decoration:none;font-weight:800;font-size:0.95rem;text-align:center;">${info.link_text || 'לחץ כאן'}</a>` : '';
+        const timerHtml = info.countdown_end ? `<div id="site-popup-timer" style="font-size:1.5rem;font-weight:900;color:var(--md-primary);text-align:center;margin:0.75rem 0;letter-spacing:2px;">--:--:--</div>` : '';
+        const linkHtml = info.link_url ? `<a href="${info.link_url}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:0.5rem;padding:10px 20px;background:var(--md-primary-container);color:var(--md-ink);border-radius:10px;text-decoration:none;font-weight:800;font-size:0.95rem;text-align:center;">${info.link_text || 'לחץ כאן'}</a>` : '';
         overlay.innerHTML = `<div style="background:var(--card-bg,#fff);border-radius:1.25rem;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.25);overflow:hidden;font-family:'Assistant',sans-serif;" dir="rtl">
-          <div style="background:linear-gradient(135deg,#1e3a5f,#1e40af);padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;">
-            <div style="font-size:1.1rem;font-weight:800;color:#fff;">${info.title}</div>
-            <button onclick="document.getElementById('site-popup-overlay').remove()" style="background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:1rem;line-height:1;">✕</button>
+          <div style="background:var(--md-primary-container);padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-size:1.1rem;font-weight:800;color:var(--md-ink);">${info.title}</div>
+            <button onclick="document.getElementById('site-popup-overlay').remove()" style="background:rgba(255,255,255,0.15);border:none;color:var(--md-ink);border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:1rem;line-height:1;">✕</button>
           </div>
           <div style="padding:1.25rem 1.5rem;">
             ${info.body ? `<p style="color:var(--text-main,#334155);font-size:0.95rem;margin:0 0 0.5rem 0;line-height:1.6;">${info.body}</p>` : ''}
@@ -591,7 +592,7 @@ function showDailyPrizeSpinner(prizeAmount, minPrize, maxPrize, streak) {
 
     const stripHtml = items.map((v, i) => `
         <div class="sps-item" style="height:${itemH}px;display:flex;align-items:center;justify-content:center;
-            font-size:2.5rem;font-weight:900;color:${i===stopIdx?'#fbbf24':'#94a3b8'};
+            font-size:2.5rem;font-weight:900;color:${i===stopIdx?'var(--md-primary)':'var(--md-muted)'};
             transition:color .3s;">${v}</div>
     `).join('');
 
@@ -600,25 +601,25 @@ function showDailyPrizeSpinner(prizeAmount, minPrize, maxPrize, streak) {
     el.style.cssText = overlayStyle;
     el.innerHTML = `
         <div style="text-align:center;margin-bottom:1.5rem;">
-            ${streak >= 2 ? `<div style="font-size:1rem;color:#94a3b8;margin-bottom:.3rem;">
-                <i class="fas fa-fire" style="color:#f97316;margin-left:4px;"></i>
+            ${streak >= 2 ? `<div style="font-size:1rem;color:var(--md-muted);margin-bottom:.3rem;">
+                <i class="fas fa-fire" style="color:var(--md-primary);margin-left:4px;"></i>
                 רצף ${streak} ימים!
             </div>` : ''}
-            <div style="font-size:1.4rem;font-weight:800;color:#fff;">הגרלת הפרס היומי שלך</div>
+            <div style="font-size:1.4rem;font-weight:800;color:var(--md-ink);">הגרלת הפרס היומי שלך</div>
         </div>
         <div style="position:relative;width:130px;height:${itemH}px;overflow:hidden;
-                    border-radius:1rem;border:3px solid #fbbf24;
-                    background:#0f172a;box-shadow:0 0 30px rgba(251,191,36,.4);">
+                    border-radius:1rem;border:3px solid var(--md-outline);
+                    background:var(--md-primary-container);box-shadow:none;">
             <div id="sps-strip" style="will-change:transform;display:flex;flex-direction:column;">
                 ${stripHtml}
             </div>
             <div style="position:absolute;inset:0;pointer-events:none;
-                background:linear-gradient(to bottom,rgba(10,15,30,.9) 0%,transparent 30%,transparent 70%,rgba(10,15,30,.9) 100%);"></div>
+                background:var(--md-primary-container);"></div>
         </div>
-        <div id="sps-result" style="margin-top:1.5rem;font-size:2rem;font-weight:900;color:#4ade80;
+        <div id="sps-result" style="margin-top:1.5rem;font-size:2rem;font-weight:900;color:var(--md-primary);
             opacity:0;transition:opacity .5s;text-align:center;"></div>
-        <button id="sps-close" style="margin-top:1.2rem;background:#1e293b;color:#94a3b8;
-            border:1px solid #334155;border-radius:.75rem;padding:.6rem 1.8rem;
+        <button id="sps-close" style="margin-top:1.2rem;background:var(--md-primary);color:var(--md-on-primary);
+            border:1px solid var(--md-outline);border-radius:.75rem;padding:.6rem 1.8rem;
             font-size:.9rem;font-weight:700;cursor:pointer;opacity:0;transition:opacity .5s;"
             onclick="document.getElementById('daily-prize-spinner').remove()">המשך</button>
         <style>
@@ -728,7 +729,7 @@ async function updateDailyStreak() {
 function renderStreakDisplay(streak) {
     const badge = document.getElementById('profile-streak-badge');
     if (badge) badge.innerHTML = streak >= 2
-        ? `<i class="fas fa-fire" style="color:#f97316;margin-left:3px;"></i>${streak}`
+        ? `<i class="fas fa-fire" style="color:var(--md-primary);margin-left:3px;"></i>${streak}`
         : '';
 }
 
@@ -764,32 +765,34 @@ function showStreakPopup() {
     overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
 
     overlay.innerHTML = `
-        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:32px 28px;max-width:360px;width:100%;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,.18);position:relative;overflow:hidden;" dir="rtl">
-            <div style="position:absolute;inset:0;opacity:0.06;background:radial-gradient(circle at 50% -10%,#f97316,transparent 65%);pointer-events:none;"></div>
-            <button onclick="document.getElementById('streak-popup-overlay').remove()" style="position:absolute;top:14px;left:14px;background:rgba(0,0,0,.06);border:none;color:#64748b;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
+        <div style="background:var(--md-surface);border:1px solid var(--md-outline);border-radius:24px;padding:32px 28px;max-width:360px;width:100%;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,.18);position:relative;overflow:hidden;" dir="rtl">
+            <div style="position:absolute;inset:0;opacity:0.06;background:var(--md-primary-container);pointer-events:none;"></div>
+            <button onclick="document.getElementById('streak-popup-overlay').remove()" style="position:absolute;top:14px;left:14px;background:rgba(0,0,0,.06);border:none;color:var(--md-muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
 
-            <div style="width:80px;height:80px;margin:0 auto 6px;line-height:1;filter:drop-shadow(0 0 16px rgba(249,115,22,.5));"><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f525/512.gif" alt="🔥" style="width:80px;height:80px;object-fit:contain;" loading="eager"></div>
-            <div style="font-size:3.2rem;font-weight:900;color:#1e293b;line-height:1;margin-bottom:2px;">${streak}</div>
-            <div style="font-size:0.85rem;color:#f97316;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:16px;">ימי רצף לימוד</div>
+            ${streak === 0 ? `<div class="m3-streak-empty"><div class="m3-streak-visual">${emptyStateArt('streak-empty')}</div><h3>עדיין אין רצף</h3><p>${messages.sub}</p></div>` : `
+            <div class="m3-streak-visual"><span class="material-icons-round m3-streak-icon" aria-hidden="true">local_fire_department</span></div>
+            <div style="font-size:3.2rem;font-weight:900;color:var(--md-primary);line-height:1;margin-bottom:2px;">${streak}</div>
+            <div style="font-size:0.85rem;color:var(--md-primary);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:16px;">ימי רצף לימוד</div>
 
-            <div style="background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.2);border-radius:14px;padding:12px 16px;margin-bottom:18px;">
-                <div style="color:#1e293b;font-weight:800;font-size:1.05rem;margin-bottom:3px;">${messages.title}</div>
-                <div style="color:#64748b;font-size:0.82rem;">${messages.sub}</div>
+            <div style="background:var(--md-primary-container);border:1px solid var(--md-outline);border-radius:14px;padding:12px 16px;margin-bottom:18px;">
+                <div style="color:var(--md-primary);font-weight:800;font-size:1.05rem;margin-bottom:3px;">${messages.title}</div>
+                <div style="color:var(--md-muted);font-size:0.82rem;">${messages.sub}</div>
             </div>
+            `}
 
             <div style="display:flex;justify-content:center;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
                 ${goals.map(g => {
                     const done = streak >= g;
-                    return `<div style="padding:5px 13px;border-radius:99px;font-size:0.75rem;font-weight:700;background:${done ? 'rgba(249,115,22,.12)' : '#f1f5f9'};color:${done ? '#ea6010' : '#64748b'};border:1px solid ${done ? 'rgba(249,115,22,.35)' : '#e2e8f0'};">${done ? '✓ ' : ''}${g} ימים</div>`;
+                    return `<div style="padding:5px 13px;border-radius:99px;font-size:0.75rem;font-weight:700;background:${done ? 'var(--md-primary-container)' : 'var(--md-surface)'};color:${done ? 'var(--md-primary)' : 'var(--md-muted)'};border:1px solid ${done ? 'var(--md-outline)' : 'var(--md-outline)'};">${done ? '✓ ' : ''}${g} ימים</div>`;
                 }).join('')}
             </div>
 
-            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:11px 14px;text-align:right;margin-bottom:20px;">
-                <div style="font-size:0.68rem;color:#94a3b8;margin-bottom:4px;font-weight:600;">💡 טיפ ליציבות הרצף</div>
-                <div style="font-size:0.82rem;color:#475569;line-height:1.5;">${tip}</div>
+            <div style="background:var(--md-surface);border:1px solid var(--md-outline);border-radius:12px;padding:11px 14px;text-align:right;margin-bottom:20px;">
+                <div style="font-size:0.68rem;color:var(--md-muted);margin-bottom:4px;font-weight:600;">💡 טיפ ליציבות הרצף</div>
+                <div style="font-size:0.82rem;color:var(--md-ink);line-height:1.5;">${tip}</div>
             </div>
 
-            <button onclick="document.getElementById('streak-popup-overlay').remove()" style="background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;border:none;border-radius:14px;padding:13px 28px;font-weight:700;font-size:0.95rem;cursor:pointer;width:100%;letter-spacing:.3px;box-shadow:0 4px 20px rgba(249,115,22,.35);">
+            <button onclick="document.getElementById('streak-popup-overlay').remove()" style="background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:14px;padding:13px 28px;font-weight:700;font-size:0.95rem;cursor:pointer;width:100%;letter-spacing:.3px;box-shadow:none;">
                 <i class="fas fa-fire" style="margin-left:6px;"></i>בואו נלמד!
             </button>
         </div>`;
@@ -806,13 +809,13 @@ function showLotteryAnimation(ann) {
     overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.96);display:flex;align-items:center;justify-content:center;flex-direction:column;';
 
     overlay.innerHTML = `
-        <div id="lottery-drum" style="font-size:4rem;animation:spin 0.15s linear infinite;margin-bottom:1.5rem;"><i class="fas fa-dice" style="color:#fbbf24;"></i></div>
-        <div id="lottery-status" style="font-size:1.4rem;font-weight:800;color:#fbbf24;text-align:center;padding:0 2rem;">ממתין לתוצאה...</div>
+        <div id="lottery-drum" style="font-size:4rem;animation:spin 0.15s linear infinite;margin-bottom:1.5rem;"><i class="fas fa-dice" style="color:var(--md-primary);"></i></div>
+        <div id="lottery-status" style="font-size:1.4rem;font-weight:800;color:var(--md-primary);text-align:center;padding:0 2rem;">ממתין לתוצאה...</div>
         <div id="lottery-winner-box" style="display:none;text-align:center;margin-top:1.5rem;">
-            <div style="font-size:3rem;margin-bottom:0.5rem;"><i class="fas fa-trophy" style="color:#fbbf24;"></i></div>
-            <div style="font-size:2rem;font-weight:900;color:#ffffff;margin-bottom:0.5rem;">${winnerName}</div>
-            <div style="font-size:1rem;color:#94a3b8;">${fullMsg}</div>
-            <button onclick="document.getElementById('lottery-animation-overlay').remove()" style="margin-top:1.5rem;background:#f59e0b;color:#1e293b;border:none;border-radius:0.75rem;padding:0.75rem 2rem;font-weight:800;font-size:1rem;cursor:pointer;">סגור</button>
+            <div style="font-size:3rem;margin-bottom:0.5rem;"><i class="fas fa-trophy" style="color:var(--md-primary);"></i></div>
+            <div style="font-size:2rem;font-weight:900;color:var(--md-ink);margin-bottom:0.5rem;">${winnerName}</div>
+            <div style="font-size:1rem;color:var(--md-muted);">${fullMsg}</div>
+            <button onclick="document.getElementById('lottery-animation-overlay').remove()" style="margin-top:1.5rem;background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:0.75rem;padding:0.75rem 2rem;font-weight:800;font-size:1rem;cursor:pointer;">סגור</button>
         </div>
     `;
 
@@ -822,12 +825,12 @@ function showLotteryAnimation(ann) {
     document.body.appendChild(overlay);
 
     const names = [
-        '<i class="fas fa-dice" style="color:#fbbf24;"></i>',
-        '<i class="fas fa-dice-d6" style="color:#60a5fa;"></i>',
-        '<i class="fas fa-star" style="color:#fbbf24;"></i>',
-        '<i class="fas fa-gift" style="color:#a78bfa;"></i>',
-        '<i class="fas fa-coins" style="color:#fbbf24;"></i>',
-        '<i class="fas fa-gem" style="color:#34d399;"></i>'
+        '<i class="fas fa-dice" style="color:var(--md-primary);"></i>',
+        '<i class="fas fa-dice-d6" style="color:var(--md-primary);"></i>',
+        '<i class="fas fa-star" style="color:var(--md-primary);"></i>',
+        '<i class="fas fa-gift" style="color:var(--md-primary);"></i>',
+        '<i class="fas fa-coins" style="color:var(--md-primary);"></i>',
+        '<i class="fas fa-gem" style="color:var(--md-primary);"></i>'
     ];
     let idx = 0;
     const drumInterval = setInterval(() => {
@@ -843,8 +846,8 @@ function showLotteryAnimation(ann) {
         const drum = document.getElementById('lottery-drum');
         const status = document.getElementById('lottery-status');
         const winnerBox = document.getElementById('lottery-winner-box');
-        if (drum) { drum.innerHTML = '<i class="fas fa-trophy" style="color:#fbbf24;"></i>'; drum.style.animation = 'none'; }
-        if (status) { status.textContent = title; status.style.color = '#4ade80'; }
+        if (drum) { drum.innerHTML = '<i class="fas fa-trophy" style="color:var(--md-primary);"></i>'; drum.style.animation = 'none'; }
+        if (status) { status.textContent = title; status.style.color = 'var(--md-primary)'; }
         if (winnerBox) { winnerBox.style.display = 'block'; winnerBox.style.animation = 'winner-pop 0.6s ease-out'; }
     }, 4000);
 }
@@ -1047,7 +1050,7 @@ function getFullUserBadges(user) {
     if (user.tag && user.tag.text) {
         const bg = user.tag.color || '#FFB703';
         const safeTag = (user.tag.text || '').replace(/'/g, "\\'");
-        html += `<span onclick="event.stopPropagation();showUsersWithTag('${safeTag}')" style="background:${bg}; color:#1a233a; font-size:0.6rem; font-weight:700; padding:1px 6px; border-radius:4px; margin-right:4px; vertical-align:middle; white-space:nowrap; cursor:pointer;" title="לחץ לראות כל ${user.tag.text}">${user.tag.text}</span>`;
+        html += `<span onclick="event.stopPropagation();showUsersWithTag('${safeTag}')" style="background:${bg}; color:var(--md-primary); font-size:0.6rem; font-weight:700; padding:1px 6px; border-radius:4px; margin-right:4px; vertical-align:middle; white-space:nowrap; cursor:pointer;" title="לחץ לראות כל ${user.tag.text}">${user.tag.text}</span>`;
     }
     return html;
 }
@@ -1120,7 +1123,7 @@ let all = currentUser
     });
 
     if (all.length === 0) {
-        newHTML = '<div class="text-center p-10 text-slate-500">אין מובילים להצגה כרגע.</div>';
+        newHTML = `<div class="text-center p-10 text-slate-500">${emptyStateArt('leaderboard-empty')}אין מובילים להצגה כרגע.</div>`;
     }
 
     all.slice(0, 15).forEach((u, i) => {
@@ -1155,7 +1158,7 @@ let all = currentUser
         let rankIcon = '';
         if (rank === 1) {
             rankColorClass = 'color:var(--accent); font-weight:900; font-size:1.5rem;';
-            rankIcon = `<div style="position:absolute; top:-4px; right:-4px; background:var(--accent); color:white; padding:2px; border-radius:50%; border:2px solid var(--card-bg); display:flex;"><span class="material-icons-round" style="font-size:10px;">star</span></div>`;
+            rankIcon = `<div style="position:absolute; top:-4px; right:-4px; background:var(--accent); color:var(--md-on-primary); padding:2px; border-radius:50%; border:2px solid var(--card-bg); display:flex;"><span class="material-icons-round" style="font-size:10px;">star</span></div>`;
         } else if (rank === 2) {
             rankColorClass = 'color:var(--text-main); font-weight:900; font-size:1.25rem; opacity:0.8;';
         } else if (rank === 3) {
@@ -1171,7 +1174,7 @@ let all = currentUser
                         ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">` : `<i class="fas fa-user" style="color:var(--border-color);"></i>`}
                         ${rankIcon}
                     </div>
-                    ${u.avatar_url ? `<span style="position:absolute;bottom:-2px;right:-2px;width:14px;height:14px;background:var(--card-bg,#fff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;color:#1e293b;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid rgba(0,0,0,.07);z-index:2;">${u.name?.charAt(0)||'?'}</span>` : ''}
+                    ${u.avatar_url ? `<span style="position:absolute;bottom:-2px;right:-2px;width:14px;height:14px;background:var(--card-bg,#fff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;color:var(--md-primary);box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--md-outline);z-index:2;">${u.name?.charAt(0)||'?'}</span>` : ''}
                 </div>
                 <div>
                     <h3 style="font-weight:bold; color:var(--text-main); margin:0; ${rank > 3 ? 'opacity:0.8;' : ''}">${u.name} ${badge}</h3>
@@ -1200,7 +1203,7 @@ let all = currentUser
                             <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:var(--border-color);overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid var(--card-bg);box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">
                                 ${localStorage.getItem('torahApp_equipped_avatar') ? `<img src="${localStorage.getItem('torahApp_equipped_avatar')}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">` : `<i class="fas fa-user" style="color:var(--text-main); opacity:0.6; font-size:1.5rem;"></i>`}
                             </div>
-                            ${localStorage.getItem('torahApp_equipped_avatar') ? `<span style="position:absolute;bottom:-2px;right:-2px;width:14px;height:14px;background:var(--card-bg,#fff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;color:#1e293b;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid rgba(0,0,0,.07);">${meUser.name?.charAt(0)||'?'}</span>` : ''}
+                            ${localStorage.getItem('torahApp_equipped_avatar') ? `<span style="position:absolute;bottom:-2px;right:-2px;width:14px;height:14px;background:var(--card-bg,#fff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;color:var(--md-primary);box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--md-outline);">${meUser.name?.charAt(0)||'?'}</span>` : ''}
                         </div>
                         <div>
                             <h3 style="font-weight:bold; color:var(--text-main); margin:0;">${meUser.name} ${getUserBadgeHtml(meUser)}</h3>
@@ -1336,7 +1339,7 @@ async function findChavruta(bookName) {
 
     } catch (e) {
         console.error(e);
-        stepsContainer.innerHTML = `<div style="text-align:center; color:#ef4444;">שגיאה בחיפוש: ${e.message}</div>`;
+        stepsContainer.innerHTML = `<div style="text-align:center; color:var(--md-primary);">שגיאה בחיפוש: ${e.message}</div>`;
     }
 }
 
@@ -1384,22 +1387,22 @@ function findNewChavruta() {
     overlay.id = 'findChavrutaOverlay';
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);';
     overlay.innerHTML = `
-        <div style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:420px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:1rem;font-family:Assistant,sans-serif;direction:rtl;">
-            <div style="font-size:1.15rem;font-weight:800;color:#1a233a;display:flex;align-items:center;gap:8px;">
-                <i class="fas fa-user-friends" style="color:#f59e0b;"></i> חיפוש חברותא
+        <div style="background:var(--md-surface);border-radius:20px;padding:28px;width:100%;max-width:420px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:1rem;font-family:Assistant,sans-serif;direction:rtl;">
+            <div style="font-size:1.15rem;font-weight:800;color:var(--md-primary);display:flex;align-items:center;gap:8px;">
+                <i class="fas fa-user-friends" style="color:var(--md-primary);"></i> חיפוש חברותא
             </div>
             <div>
-                <label style="display:block;font-size:0.82rem;font-weight:700;color:#64748b;margin-bottom:5px;">לאיזה ספר?</label>
+                <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--md-muted);margin-bottom:5px;">לאיזה ספר?</label>
                 <input id="findChavrutaBook" type="text" placeholder="לדוגמה: מסכת ברכות..." dir="rtl"
-                    style="width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:0.9rem;font-family:Assistant,sans-serif;outline:none;box-sizing:border-box;">
+                    style="width:100%;padding:9px 12px;border:1px solid var(--md-outline);border-radius:8px;font-size:0.9rem;font-family:Assistant,sans-serif;outline:none;box-sizing:border-box;">
             </div>
             <div>
-                <label style="display:block;font-size:0.82rem;font-weight:700;color:#64748b;margin-bottom:5px;">מה אני מחפש? <span style="font-weight:400;color:#94a3b8;">(אופציונלי)</span></label>
+                <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--md-muted);margin-bottom:5px;">מה אני מחפש? <span style="font-weight:400;color:var(--md-muted);">(אופציונלי)</span></label>
                 <textarea id="findChavrutaDesc" rows="3" placeholder='לדוגמה: "מחפש חברותא לשעות הבוקר, בקיאות..."' dir="rtl"
-                    style="width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:0.88rem;font-family:Assistant,sans-serif;outline:none;resize:none;box-sizing:border-box;"></textarea>
+                    style="width:100%;padding:9px 12px;border:1px solid var(--md-outline);border-radius:8px;font-size:0.88rem;font-family:Assistant,sans-serif;outline:none;resize:none;box-sizing:border-box;"></textarea>
             </div>
             <div style="display:flex;gap:8px;">
-                <button onclick="document.getElementById('findChavrutaOverlay').remove()" style="padding:10px 18px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;font-size:0.88rem;font-weight:700;cursor:pointer;font-family:Assistant,sans-serif;color:#64748b;">ביטול</button>
+                <button onclick="document.getElementById('findChavrutaOverlay').remove()" style="padding:10px 18px;background:var(--md-surface);border:1px solid var(--md-outline);border-radius:12px;font-size:0.88rem;font-weight:700;cursor:pointer;font-family:Assistant,sans-serif;color:var(--md-muted);">ביטול</button>
                 <button onclick="
                     const bk=document.getElementById('findChavrutaBook').value.trim();
                     const ds=document.getElementById('findChavrutaDesc').value.trim();
@@ -1407,7 +1410,7 @@ function findNewChavruta() {
                     document.getElementById('findChavrutaOverlay').remove();
                     if(ds&&typeof userGoals!=='undefined'){const g=userGoals.find(x=>x.bookName===bk&&x.status==='active');if(g){g.chavrutaDescription=ds;if(typeof saveGoals==='function')saveGoals();}}
                     openChavrutaSearch(bk);
-                " style="flex:1;padding:10px;background:linear-gradient(135deg,#FFB703,#d97706);color:#fff;border:none;border-radius:12px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:Assistant,sans-serif;">
+                " style="flex:1;padding:10px;background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:12px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:Assistant,sans-serif;">
                     <i class="fas fa-search"></i> חפש חברותא
                 </button>
             </div>
@@ -1557,7 +1560,7 @@ if ((isChavruta || isAdminMode || uid === 'me' || hasPermission('view_phone')) &
     const userBadgeHtml = getUserBadgeHtml(user);
     document.getElementById('modalUserName').innerHTML = `${displayName} ${userBadgeHtml}`;
     if (isAdminMode && user.isAnonymous) {
-        document.getElementById('modalUserName').innerHTML += ` <span style="color: #f59e0b; font-size: 0.8rem; font-weight: normal;">(במצב אנונימי)</span>`;
+        document.getElementById('modalUserName').innerHTML += ` <span style="color: var(--md-primary); font-size: 0.8rem; font-weight: normal;">(במצב אנונימי)</span>`;
     }
 
     const rating = user.chat_rating || 0;
@@ -1565,9 +1568,9 @@ if ((isChavruta || isAdminMode || uid === 'me' || hasPermission('view_phone')) &
 
 const statsDiv = document.getElementById('modalUserStats');
     if (statsDiv) {
-        const scoreHtml = `<span title="ניקוד - כמות הלימוד הכולל" style="display:flex;align-items:center;gap:3px;padding:3px 10px;background:#f1f5f9;border-radius:99px;cursor:help;"><i class="fas fa-book-open" style="color:#3b82f6;font-size:0.75rem;"></i> <strong>${(user.learned||0).toLocaleString()}</strong> <span style="color:#64748b;font-size:0.7rem;">ניקוד</span></span>`;
+        const scoreHtml = `<span title="ניקוד - כמות הלימוד הכולל" style="display:flex;align-items:center;gap:3px;padding:3px 10px;background:var(--md-surface);border-radius:99px;cursor:help;"><i class="fas fa-book-open" style="color:var(--md-primary);font-size:0.75rem;"></i> <strong>${(user.learned||0).toLocaleString()}</strong> <span style="color:var(--md-muted);font-size:0.7rem;">ניקוד</span></span>`;
         const starsHtml = rating > 0
-            ? `<span title="רייטינג - כמות לייקים שקיבל בשיחות" style="display:flex;align-items:center;gap:3px;padding:3px 10px;background:#fef9c3;border-radius:99px;cursor:help;"><i class="fas fa-thumbs-up" style="color:#f59e0b;font-size:0.75rem;"></i> <strong>${rating.toLocaleString()}</strong> <span style="color:#64748b;font-size:0.7rem;">רייטינג</span></span>`
+            ? `<span title="רייטינג - כמות לייקים שקיבל בשיחות" style="display:flex;align-items:center;gap:3px;padding:3px 10px;background:var(--md-surface-low);border-radius:99px;cursor:help;"><i class="fas fa-thumbs-up" style="color:var(--md-primary);font-size:0.75rem;"></i> <strong>${rating.toLocaleString()}</strong> <span style="color:var(--md-muted);font-size:0.7rem;">רייטינג</span></span>`
             : '';
         statsDiv.innerHTML = scoreHtml + starsHtml;
     }
@@ -1586,7 +1589,7 @@ const modalHeader = document.querySelector('#userModal header');
             modalHeader.style.backgroundPosition = 'center';
             modalHeader.style.borderRadius = '0.75rem';
             modalHeader.style.padding = '1.5rem';
-            modalHeader.style.color = '#fff';
+            modalHeader.style.color = 'var(--md-on-primary)';
         } else {
             modalHeader.style.backgroundImage = '';
         }
@@ -1738,7 +1741,7 @@ const avatarInner = avatarDiv.querySelector('div');
                 } else {
                     const alreadyLearning = viewedUserActiveChavrutaBooks.has(b);
                     statusHtml = `<div class="flex items-center gap-1 flex-wrap justify-end">
-                        ${alreadyLearning ? `<span style="background:#fef3c7;color:#92400e;" class="text-xs px-2 py-0.5 rounded-md flex items-center gap-1"><i class="fas fa-users" style="font-size:0.6rem;"></i> לומד עם מישהו</span>` : ''}
+                        ${alreadyLearning ? `<span style="background:var(--md-surface-low);color:var(--md-primary);" class="text-xs px-2 py-0.5 rounded-md flex items-center gap-1"><i class="fas fa-users" style="font-size:0.6rem;"></i> לומד עם מישהו</span>` : ''}
                         <button class="bg-blue-50 text-blue-600 text-xs px-2 py-0.5 rounded-md flex items-center gap-1 hover:bg-blue-100" onclick="checkAndSendRequest('${userEmail}', '${b.replace(/'/g,"\\'")}', this)">
                             <i class="fas fa-paper-plane" style="font-size: 0.65rem;"></i> שלח בקשה
                         </button>
@@ -1903,7 +1906,7 @@ async function showUsersWithTag(tagText) {
             <div class="modal-content" style="max-width:480px;width:92%;border-radius:1.25rem;padding:0;overflow:hidden;">
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border-color);">
                     <h3 id="tagsUsersTitle" style="margin:0;font-size:1rem;font-weight:700;"></h3>
-                    <button onclick="document.getElementById('tagsUsersModal').style.display='none'" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#94a3b8;">×</button>
+                    <button onclick="document.getElementById('tagsUsersModal').style.display='none'" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--md-muted);">×</button>
                 </div>
                 <div id="tagsUsersList" style="padding:0.75rem;max-height:380px;overflow-y:auto;"></div>
             </div>`;
@@ -1918,7 +1921,7 @@ async function showUsersWithTag(tagText) {
 
     const usersWithTag = globalUsersData.filter(u => u.tag && u.tag.text === tagText);
     if (usersWithTag.length === 0) {
-        listArea.innerHTML = `<div class="text-center p-10 text-slate-500">לא נמצאו משתמשים עם תגית "${tagText}"</div>`;
+        listArea.innerHTML = `<div class="text-center p-10 text-slate-500">${emptyStateArt('search-no-results',true)}לא נמצאו משתמשים עם תגית "${tagText}"</div>`;
         return;
     }
 
@@ -1976,13 +1979,13 @@ const tabs = document.querySelectorAll('#followers-tabs button');
     const ids = (data || []).map(item => item[targetCol]).filter(Boolean);
 
     if (ids.length === 0) {
-        listArea.innerHTML = `<div class="text-center p-10 text-slate-500">אין ${type === 'followers' ? 'עוקבים' : 'עוקב אחרי'}</div>`;
+        listArea.innerHTML = `<div class="text-center p-10 text-slate-500">${emptyStateArt('followers-empty')}אין ${type === 'followers' ? 'עוקבים' : 'עוקב אחרי'}</div>`;
         return;
     }
 
     const { data: users } = await supabaseClient.from('profiles_public').select('id, display_name, email, rank_score').in('id', ids);
     if (!users || users.length === 0) {
-        listArea.innerHTML = '<div class="text-center p-10 text-slate-500">לא נמצאו משתמשים</div>';
+        listArea.innerHTML = `<div class="text-center p-10 text-slate-500">${emptyStateArt('followers-empty')}לא נמצאו משתמשים</div>`;
         return;
     }
 
@@ -2020,7 +2023,7 @@ async function renderFollowsList(type, tabEl) {
     const ids = (data || []).map(item => item[targetCol]).filter(id => id && id !== 'undefined');
 
     if (error || ids.length === 0) {
-        listArea.innerHTML = `<div class="text-center p-10 text-slate-500">אין ${type === 'followers' ? 'עוקבים' : 'משתמשים שאני עוקב אחריהם'} בקטגוריה זו.</div>`;
+        listArea.innerHTML = `<div class="text-center p-10 text-slate-500">${emptyStateArt('followers-empty')}אין ${type === 'followers' ? 'עוקבים' : 'משתמשים שאני עוקב אחריהם'} בקטגוריה זו.</div>`;
         return;
     }
 
@@ -2035,7 +2038,7 @@ async function renderFollowsList(type, tabEl) {
     }
 
     if (!users || users.length === 0) {
-        listArea.innerHTML = `<div class="text-center p-10 text-slate-500">לא נמצאו פרטי משתמשים.</div>`;
+        listArea.innerHTML = `<div class="text-center p-10 text-slate-500">${emptyStateArt('followers-empty')}לא נמצאו פרטי משתמשים.</div>`;
         return;
     }
 
@@ -2207,13 +2210,13 @@ async function checkNewsletterStatus() {
             return;
         } else {
             label.innerHTML = '❌ אינך רשום לניוזלטר';
-            label.style.color = '#ef4444';
+            label.style.color = 'var(--md-primary)';
             btn.textContent = '📬 הירשם עכשיו';
-            btn.style.background = '#1a2333';
-            btn.style.color = '#fff';
+            btn.style.background = 'var(--md-primary)';
+            btn.style.color = 'var(--md-on-primary)';
             btn.onclick = toggleNewsletterSubscription;
-            box.style.borderColor = '#fcd34d';
-            box.style.background = '#fef9ec';
+            box.style.borderColor = 'var(--md-primary)';
+            box.style.background = 'var(--md-surface-low)';
             recMsg.style.display = 'flex';
         }
         btn.style.display = 'block';
@@ -2251,7 +2254,12 @@ async function toggleNewsletterSubscription() {
 }
 
 function openAddDialog() {
-    if (!requireAuth()) return;
+    const returnFocus = document.activeElement;
+    if (document.getElementById('screen-add')?.classList.contains('active')) {
+        document.getElementById('screen-add').classList.remove('active');
+        document.getElementById('screen-dashboard').classList.add('active');
+    }
+    if (location.hash === '#add') history.replaceState(null, '', '#dashboard');
 
     // אם add-section-new נמצא בתוך דיאלוג קודם — מחזיר אותו למקומו לפני שמאפסים את ה-innerHTML
     const newSecPre = document.getElementById('add-section-new');
@@ -2273,46 +2281,51 @@ function openAddDialog() {
         modal.addEventListener('click', e => { if (e.target === modal) closeAddDialog(); });
     }
     modal.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9990;display:flex;animation:fadeIn 0.18s ease;${isDesktop ? 'align-items:center;justify-content:center;' : 'align-items:flex-end;justify-content:center;'}`;
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'add-dialog-title');
+    modal._returnFocus = returnFocus;
     const boxRadius = isDesktop ? '16px' : '24px 24px 0 0';
     const boxAnim = isDesktop ? 'scaleIn 0.2s ease' : 'slideUp 0.25s ease';
     const boxWidth = isDesktop ? 'calc(100% - 40px)' : '100%';
     const boxMaxW = isDesktop ? '480px' : '540px';
     const boxMaxH = isDesktop ? '80vh' : '90vh';
-    const dragHandle = isDesktop ? '' : `<div onclick="closeAddDialog()" style="display:flex;justify-content:center;align-items:center;padding:10px 0 4px;cursor:pointer;flex-shrink:0;"><div style="width:40px;height:4px;border-radius:99px;background:#d1d5db;"></div></div>`;
+    const dragHandle = isDesktop ? '' : `<div onclick="closeAddDialog()" style="display:flex;justify-content:center;align-items:center;padding:10px 0 4px;cursor:pointer;flex-shrink:0;"><div style="width:40px;height:4px;border-radius:99px;background:var(--md-surface-low);"></div></div>`;
     modal.innerHTML = `
         <div id="add-dialog-box" style="background:var(--card-bg,#fff);width:${boxWidth};max-width:${boxMaxW};border-radius:${boxRadius};padding:0;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.22);animation:${boxAnim};max-height:${boxMaxH};display:flex;flex-direction:column;">
             ${dragHandle}
             <div style="padding:14px 20px 10px;border-bottom:1px solid var(--border-color,#f1f5f9);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
-                <div style="font-size:1.05rem;font-weight:800;color:var(--text-main);">הוספת לימוד חדש</div>
-                <button onclick="closeAddDialog()" style="background:none;border:none;cursor:pointer;color:#94a3b8;font-size:1.3rem;line-height:1;padding:4px;"><i class="fas fa-times"></i></button>
+                <div><div id="add-dialog-title" style="font-size:1.25rem;font-weight:600;color:var(--text-main);">מה נלמד היום?</div><p class="m3-add-subtitle">בוחרים דרך, ומתחילים ללמוד.</p></div>
+                <button aria-label="סגירת הוספת לימוד" onclick="closeAddDialog()" style="background:none;border:none;cursor:pointer;color:var(--md-muted);font-size:1.3rem;line-height:1;padding:4px;"><i class="fas fa-times"></i></button>
             </div>
             <div style="overflow-y:auto;flex:1;" id="add-dialog-body">
                 <div id="add-dialog-menu" style="padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                    <button class="add-dialog-tile" onclick="showAddDialogSection('cycles')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:16px;padding:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent,#f59e0b)'" onmouseout="this.style.borderColor='var(--border-color,#e2e8f0)'">
+                    <button class="add-dialog-tile" onclick="showAddDialogSection('cycles')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:16px;padding:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;transition:all 0.15s;">
                         <i class="fas fa-sync-alt" style="font-size:1.8rem;color:var(--primary,#0f172a);"></i>
                         <div style="font-weight:700;color:var(--text-main);font-size:0.95rem;">מחזורי לימוד</div>
-                        <div style="font-size:0.78rem;color:#64748b;text-align:center;">דף היומי, משנה יומית, רמב"ם ועוד</div>
+                        <div style="font-size:0.78rem;color:var(--md-muted);text-align:center;">דף היומי, משנה יומית, רמב"ם ועוד</div>
                     </button>
-                    <button class="add-dialog-tile" onclick="showAddDialogSection('quick')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:16px;padding:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;transition:all 0.15s;" onmouseover="this.style.borderColor='#f59e0b'" onmouseout="this.style.borderColor='var(--border-color,#e2e8f0)'">
-                        <i class="fas fa-bolt" style="font-size:1.8rem;color:#f59e0b;"></i>
+                    <button class="add-dialog-tile" onclick="showAddDialogSection('quick')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:16px;padding:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;transition:all 0.15s;">
+                        <i class="fas fa-bolt" style="font-size:1.8rem;color:var(--md-primary);"></i>
                         <div style="font-weight:700;color:var(--text-main);font-size:0.95rem;">הוספה מהירה</div>
-                        <div style="font-size:0.78rem;color:#64748b;text-align:center;">הוספת דפים/שעות ללא ספר מוגדר</div>
+                        <div style="font-size:0.78rem;color:var(--md-muted);text-align:center;">הוספת דפים/שעות ללא ספר מוגדר</div>
                     </button>
-                    <button class="add-dialog-tile" onclick="showAddDialogSection('browse')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:16px;padding:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;transition:all 0.15s;" onmouseover="this.style.borderColor='#6366f1'" onmouseout="this.style.borderColor='var(--border-color,#e2e8f0)'">
-                        <i class="fas fa-list-ul" style="font-size:1.8rem;color:#6366f1;"></i>
+                    <button class="add-dialog-tile" onclick="showAddDialogSection('browse')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:16px;padding:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;transition:all 0.15s;">
+                        <i class="fas fa-list-ul" style="font-size:1.8rem;color:var(--md-primary);"></i>
                         <div style="font-weight:700;color:var(--text-main);font-size:0.95rem;">בחר לפי קטגוריה</div>
-                        <div style="font-size:0.78rem;color:#64748b;text-align:center;">תנ"ך, גמרא, משנה, הלכה ועוד</div>
+                        <div style="font-size:0.78rem;color:var(--md-muted);text-align:center;">תנ"ך, גמרא, משנה, הלכה ועוד</div>
                     </button>
-                    <button class="add-dialog-tile" onclick="showAddDialogSection('new')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:16px;padding:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;transition:all 0.15s;" onmouseover="this.style.borderColor='#10b981'" onmouseout="this.style.borderColor='var(--border-color,#e2e8f0)'">
-                        <i class="fas fa-plus-circle" style="font-size:1.8rem;color:#10b981;"></i>
+                    <button class="add-dialog-tile" onclick="showAddDialogSection('new')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:16px;padding:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;transition:all 0.15s;">
+                        <i class="fas fa-plus-circle" style="font-size:1.8rem;color:var(--md-primary);"></i>
                         <div style="font-weight:700;color:var(--text-main);font-size:0.95rem;">לימוד חדש</div>
-                        <div style="font-size:0.78rem;color:#64748b;text-align:center;">בחירת ספר מהספרייה או הגדרה אישית</div>
+                        <div style="font-size:0.78rem;color:var(--md-muted);text-align:center;">בחירת ספר מהספרייה או הגדרה אישית</div>
                     </button>
                 </div>
                 <div id="add-dialog-section" style="display:none;"></div>
             </div>
         </div>`;
     document.body.style.overflow = 'hidden';
+    modal.querySelector('[aria-label="סגירת הוספת לימוד"]').focus();
 }
 
 function showAddDialogMenu() {
@@ -2343,6 +2356,7 @@ function closeAddDialog() {
         if (modal) { modal.style.display = 'none'; modal.style.animation = ''; }
         if (box) box.style.animation = '';
         document.body.style.overflow = '';
+        modal._returnFocus?.focus();
     }, 220);
 }
 
@@ -2382,31 +2396,31 @@ function showAddDialogSection(section) {
 
 function renderBookBrowseMain(container) {
     const categories = [
-        { id: 'tanach', label: 'תנ"ך', icon: 'fas fa-scroll', color: '#7c3aed', desc: 'תורה, נביאים וכתובים' },
-        { id: 'bavli', label: 'תלמוד בבלי', icon: 'fas fa-book', color: '#1d4ed8', desc: 'כל מסכתות הש"ס' },
-        { id: 'yerushalmi', label: 'תלמוד ירושלמי', icon: 'fas fa-book-open', color: '#0369a1', desc: 'תלמוד ירושלמי' },
-        { id: 'mishnah', label: 'משנה', icon: 'fas fa-layer-group', color: '#059669', desc: 'ששה סדרי משנה' },
-        { id: 'halacha', label: 'הלכה', icon: 'fas fa-gavel', color: '#b45309', desc: 'שו"ע ומשנה ברורה' },
+        { id: 'tanach', label: 'תנ"ך', icon: 'fas fa-scroll', color: 'var(--md-primary)', desc: 'תורה, נביאים וכתובים' },
+        { id: 'bavli', label: 'תלמוד בבלי', icon: 'fas fa-book', color: 'var(--md-primary)', desc: 'כל מסכתות הש"ס' },
+        { id: 'yerushalmi', label: 'תלמוד ירושלמי', icon: 'fas fa-book-open', color: 'var(--md-primary)', desc: 'תלמוד ירושלמי' },
+        { id: 'mishnah', label: 'משנה', icon: 'fas fa-layer-group', color: 'var(--md-primary)', desc: 'ששה סדרי משנה' },
+        { id: 'halacha', label: 'הלכה', icon: 'fas fa-gavel', color: 'var(--md-primary)', desc: 'שו"ע ומשנה ברורה' },
     ];
     container.style.padding = '16px';
     container.innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-            <button onclick="showAddDialogMenu()" style="background:none;border:none;cursor:pointer;color:#64748b;font-size:0.85rem;display:flex;align-items:center;gap:5px;padding:4px 0;">
+            <button onclick="showAddDialogMenu()" style="background:none;border:none;cursor:pointer;color:var(--md-muted);font-size:0.85rem;display:flex;align-items:center;gap:5px;padding:4px 0;">
                 <i class="fas fa-arrow-right"></i> חזרה
             </button>
             <div style="font-weight:800;font-size:1rem;color:var(--text-main);">בחר קטגוריה</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;">
             ${categories.map(c => `
-            <button onclick="renderBookBrowseCategory('${c.id}')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:14px;text-align:right;transition:all 0.15s;width:100%;" onmouseover="this.style.borderColor='${c.color}';this.style.background='${c.color}11'" onmouseout="this.style.borderColor='var(--border-color,#e2e8f0)';this.style.background='var(--bg,#f8fafc)'">
-                <div style="width:42px;height:42px;background:${c.color}18;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <i class="${c.icon}" style="color:${c.color};font-size:1.2rem;"></i>
+            <button onclick="renderBookBrowseCategory('${c.id}')" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:14px;text-align:right;transition:all 0.15s;width:100%;">
+                <div style="width:42px;height:42px;background:var(--md-primary-container);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="${c.icon}" style="color:var(--md-primary);font-size:1.2rem;"></i>
                 </div>
                 <div>
                     <div style="font-weight:700;color:var(--text-main);font-size:0.95rem;">${c.label}</div>
-                    <div style="font-size:0.77rem;color:#64748b;">${c.desc}</div>
+                    <div style="font-size:0.77rem;color:var(--md-muted);">${c.desc}</div>
                 </div>
-                <i class="fas fa-chevron-left" style="margin-right:auto;color:#94a3b8;font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left" style="margin-right:auto;color:var(--md-muted);font-size:0.8rem;"></i>
             </button>`).join('')}
         </div>`;
 }
@@ -2426,7 +2440,7 @@ function renderBookBrowseCategory(catId) {
     if (catId === 'tanach') {
         secEl.innerHTML = `
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-                <button onclick="renderBookBrowseMain(document.getElementById('add-dialog-section'))" style="background:none;border:none;cursor:pointer;color:#64748b;font-size:0.85rem;display:flex;align-items:center;gap:5px;padding:4px 0;">
+                <button onclick="renderBookBrowseMain(document.getElementById('add-dialog-section'))" style="background:none;border:none;cursor:pointer;color:var(--md-muted);font-size:0.85rem;display:flex;align-items:center;gap:5px;padding:4px 0;">
                     <i class="fas fa-arrow-right"></i> חזרה
                 </button>
                 <div style="font-weight:800;font-size:1rem;color:var(--text-main);">תנ"ך</div>
@@ -2434,9 +2448,9 @@ function renderBookBrowseCategory(catId) {
             <div style="display:flex;flex-direction:column;gap:8px;">
                 ${Object.entries(_TANACH_SUBS).map(([sub, books]) => `
                 <div>
-                    <div style="font-size:0.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">${sub}</div>
+                    <div style="font-size:0.78rem;font-weight:700;color:var(--md-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">${sub}</div>
                     <div style="display:flex;flex-wrap:wrap;gap:7px;">
-                        ${books.map(b => `<button onclick="pickBookFromBrowse('${b.replace(/'/g,"\\'")}',true)" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:10px;padding:7px 13px;cursor:pointer;font-size:0.84rem;font-weight:600;color:var(--text-main);transition:all 0.12s;" onmouseover="this.style.borderColor='#7c3aed';this.style.color='#7c3aed'" onmouseout="this.style.borderColor='var(--border-color,#e2e8f0)';this.style.color='var(--text-main)'">${b}</button>`).join('')}
+                        ${books.map(b => `<button onclick="pickBookFromBrowse('${b.replace(/'/g,"\\'")}',true)" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:10px;padding:7px 13px;cursor:pointer;font-size:0.84rem;font-weight:600;color:var(--text-main);transition:all 0.12s;">${b}</button>`).join('')}
                     </div>
                 </div>`).join('')}
             </div>`;
@@ -2444,22 +2458,20 @@ function renderBookBrowseCategory(catId) {
     }
 
     const catMap = { bavli: 'תלמוד בבלי', yerushalmi: 'תלמוד ירושלמי', mishnah: 'משנה', halacha: 'הלכה' };
-    const catColors = { bavli: '#1d4ed8', yerushalmi: '#0369a1', mishnah: '#059669', halacha: '#b45309' };
     const catLabels = { bavli: 'תלמוד בבלי', yerushalmi: 'תלמוד ירושלמי', mishnah: 'משנה', halacha: 'הלכה' };
     const dbCat = catMap[catId];
-    const color = catColors[catId] || '#1e293b';
     const label = catLabels[catId] || dbCat;
 
     const books = (typeof BOOKS_DB !== 'undefined' ? BOOKS_DB : []).filter(b => b.category === dbCat);
     secEl.innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-            <button onclick="renderBookBrowseMain(document.getElementById('add-dialog-section'))" style="background:none;border:none;cursor:pointer;color:#64748b;font-size:0.85rem;display:flex;align-items:center;gap:5px;padding:4px 0;">
+            <button onclick="renderBookBrowseMain(document.getElementById('add-dialog-section'))" style="background:none;border:none;cursor:pointer;color:var(--md-muted);font-size:0.85rem;display:flex;align-items:center;gap:5px;padding:4px 0;">
                 <i class="fas fa-arrow-right"></i> חזרה
             </button>
             <div style="font-weight:800;font-size:1rem;color:var(--text-main);">${label}</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;">
-            ${books.map(b => `<button onclick="pickBookFromBrowse('${b.name.replace(/'/g,"\\'")}',true)" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:10px;padding:7px 13px;cursor:pointer;font-size:0.84rem;font-weight:600;color:var(--text-main);transition:all 0.12s;" onmouseover="this.style.borderColor='${color}';this.style.color='${color}'" onmouseout="this.style.borderColor='var(--border-color,#e2e8f0)';this.style.color='var(--text-main)'">${b.name}</button>`).join('')}
+            ${books.map(b => `<button onclick="pickBookFromBrowse('${b.name.replace(/'/g,"\\'")}',true)" style="background:var(--bg,#f8fafc);border:1.5px solid var(--border-color,#e2e8f0);border-radius:10px;padding:7px 13px;cursor:pointer;font-size:0.84rem;font-weight:600;color:var(--text-main);transition:all 0.12s;">${b.name}</button>`).join('')}
         </div>`;
 }
 
@@ -2478,7 +2490,8 @@ function switchScreen(name, el, chatFilter) {
     if (name === 'chats' && !requireAuth()) return;
 
     if (name === 'add') {
-        showAddSection('menu');
+        openAddDialog();
+        return;
     }
 
 const routeScreens = ['dashboard', 'chavrutas', 'chats', 'add', 'community', 'profile', 'shop', 'chavruta-results', 'archive', 'my-profile', 'video-sessions'];
@@ -2508,8 +2521,8 @@ const routeScreens = ['dashboard', 'chavrutas', 'chats', 'add', 'community', 'pr
 
         bottomNav.classList.add('nav-hidden');
         if (spacer) spacer.style.display = 'none';
-        headerTitle.innerHTML = '<span style="color:#f59e0b;">מצב ניהול</span>';
-        headerEmail.innerHTML = '<button class="btn" style="padding:4px 10px; font-size:0.8rem; background:#334155;" onclick="switchScreen(\'dashboard\', document.querySelector(\'.nav-item\'))">יציאה מניהול</button>';
+        headerTitle.innerHTML = '<span style="color:var(--md-primary);">מצב ניהול</span>';
+        headerEmail.innerHTML = '<button class="btn" style="padding:4px 10px; font-size:0.8rem; background:var(--md-primary);" onclick="switchScreen(\'dashboard\', document.querySelector(\'.nav-item\'))">יציאה מניהול</button>';
     } else {
         isAdminMode = false;
         headerTitle.innerHTML = '<span>בית המדרש</span>';
@@ -2584,14 +2597,14 @@ async function renderVideoSessions() {
     <div class="max-w-2xl mx-auto w-full px-4 py-6">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;gap:12px;flex-wrap:wrap;">
             <h2 style="font-size:1.4rem;font-weight:800;color:var(--text-main);display:flex;align-items:center;gap:10px;">
-                <i class="fas fa-video" style="color:#6366f1;"></i> שיחות וידאו
+                <i class="fas fa-video" style="color:var(--md-primary);"></i> שיחות וידאו
             </h2>
-            <button onclick="openCreateShiurFromMain()" style="background:#6366f1;color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:0.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;">
+            <button onclick="openCreateShiurFromMain()" style="background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:10px;padding:8px 18px;font-size:0.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;">
                 <i class="fas fa-plus"></i> פתח שיעור חדש
             </button>
         </div>
         <div id="video-sessions-live-list" style="display:flex;flex-direction:column;gap:12px;">
-            <div style="text-align:center;padding:2rem;color:#94a3b8;"><i class="fas fa-circle-notch fa-spin" style="font-size:1.5rem;"></i></div>
+            <div style="text-align:center;padding:2rem;color:var(--md-muted);"><i class="fas fa-circle-notch fa-spin" style="font-size:1.5rem;"></i></div>
         </div>
     </div>`;
 
@@ -2608,9 +2621,9 @@ async function renderVideoSessions() {
 
         if (error || !data || data.length === 0) {
             listEl.innerHTML = `
-                <div style="background:var(--bg,#f8fafc);border:1px solid var(--border-color,#e2e8f0);border-radius:12px;padding:2rem;text-align:center;color:#94a3b8;">
-                    <i class="fas fa-video" style="font-size:2rem;margin-bottom:0.75rem;display:block;color:#c7d2fe;"></i>
-                    <div style="font-weight:700;margin-bottom:4px;color:var(--text-main);">אין שיעורים פעילים כרגע</div>
+                <div style="background:var(--bg,#f8fafc);border:1px solid var(--border-color,#e2e8f0);border-radius:12px;padding:2rem;text-align:center;color:var(--md-muted);">
+                    <i class="fas fa-video" style="font-size:2rem;margin-bottom:0.75rem;display:block;color:var(--md-primary);"></i>
+                    ${emptyStateArt('lessons-empty')}<div style="font-weight:700;margin-bottom:4px;color:var(--text-main);">אין שיעורים פעילים כרגע</div>
                     <div style="font-size:0.85rem;">פתח שיעור חדש כדי להתחיל</div>
                 </div>`;
             return;
@@ -2618,21 +2631,21 @@ async function renderVideoSessions() {
 
         listEl.innerHTML = data.map(room => `
             <div style="background:var(--card-bg,#fff);border:1px solid var(--border-color,#e2e8f0);border-radius:14px;padding:1rem 1.25rem;display:flex;align-items:center;gap:14px;cursor:pointer;transition:box-shadow 0.15s;" onclick="joinVideoSession('${room.id}')" onmouseenter="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.09)'" onmouseleave="this.style.boxShadow='none'">
-                <div style="width:48px;height:48px;background:#ede9fe;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <i class="fas fa-chalkboard-teacher" style="color:#6366f1;font-size:1.2rem;"></i>
+                <div style="width:48px;height:48px;background:var(--md-surface);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-chalkboard-teacher" style="color:var(--md-primary);font-size:1.2rem;"></i>
                 </div>
                 <div style="flex:1;min-width:0;">
                     <div style="font-weight:700;font-size:0.95rem;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sanitizeChatHtml(room.title || room.book || 'שיעור')}</div>
-                    <div style="font-size:0.78rem;color:#64748b;margin-top:2px;">${room.host_name ? 'מגיד שיעור: ' + sanitizeChatHtml(room.host_name) : ''} ${room.book ? '· ' + sanitizeChatHtml(room.book) : ''}</div>
+                    <div style="font-size:0.78rem;color:var(--md-muted);margin-top:2px;">${room.host_name ? 'מגיד שיעור: ' + sanitizeChatHtml(room.host_name) : ''} ${room.book ? '· ' + sanitizeChatHtml(room.book) : ''}</div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                    ${room.viewers_count ? `<span style="font-size:0.75rem;color:#64748b;"><i class="fas fa-eye"></i> ${room.viewers_count}</span>` : ''}
-                    <span style="background:#ef4444;color:#fff;border-radius:999px;padding:2px 10px;font-size:0.7rem;font-weight:800;">● LIVE</span>
+                    ${room.viewers_count ? `<span style="font-size:0.75rem;color:var(--md-muted);"><i class="fas fa-eye"></i> ${room.viewers_count}</span>` : ''}
+                    <span style="background:var(--md-primary-container);color:var(--md-ink);border-radius:999px;padding:2px 10px;font-size:0.7rem;font-weight:800;">● LIVE</span>
                 </div>
             </div>`).join('');
     } catch(e) {
         const listEl = document.getElementById('video-sessions-live-list');
-        if (listEl) listEl.innerHTML = '<div style="text-align:center;padding:2rem;color:#94a3b8;">שגיאה בטעינת השיעורים</div>';
+        if (listEl) listEl.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--md-muted);">שגיאה בטעינת השיעורים</div>';
     }
 }
 
@@ -2651,15 +2664,15 @@ function renderVideoSessions() {
     if (!container) return;
     container.innerHTML = `
     <main class="max-w-2xl mx-auto w-full px-4 py-16 flex flex-col items-center gap-6 text-center">
-        <div style="width:80px; height:80px; background:#f1f5f9; border-radius:50%; display:flex; align-items:center; justify-content:justify-content:center; font-size:2.5rem; color:#94a3b8;">
+        <div style="width:80px; height:80px; background:var(--md-surface); border-radius:50%; display:flex; align-items:center; justify-content:justify-content:center; font-size:2.5rem; color:var(--md-muted);">
             <i class="fas fa-video-slash"></i>
         </div>
         <div>
             <h2 style="font-size:1.5rem; font-weight:800; color:var(--text-main); margin-bottom:0.5rem;">שיחות וידאו</h2>
-            <p style="color:#94a3b8; font-size:1rem;">פונקציה זו אינה זמינה כעת</p>
+            <p style="color:var(--md-muted); font-size:1rem;">פונקציה זו אינה זמינה כעת</p>
         </div>
-        <div style="background:#fef9ec; border:1px solid #fde68a; border-radius:1rem; padding:1rem 1.5rem; display:flex; align-items:center; gap:0.75rem; color:#92400e; font-weight:700; font-size:0.95rem;">
-            <i class="fas fa-clock" style="color:#f59e0b;"></i>
+        <div style="background:var(--md-surface); border:1px solid var(--md-outline); border-radius:1rem; padding:1rem 1.5rem; display:flex; align-items:center; gap:0.75rem; color:var(--md-primary); font-weight:700; font-size:0.95rem;">
+            <i class="fas fa-clock" style="color:var(--md-primary);"></i>
             בקרוב
         </div>
     </main>`;
@@ -2736,14 +2749,14 @@ function switchNotifTab(tab) {
     const unreadBtn = document.getElementById('notif-tab-unread');
     const readBtn = document.getElementById('notif-tab-read');
     if (unreadBtn) {
-        unreadBtn.style.background = tab === 'unread' ? '#fffbeb' : 'transparent';
-        unreadBtn.style.borderBottom = tab === 'unread' ? '2px solid #f59e0b' : '2px solid transparent';
-        unreadBtn.style.color = tab === 'unread' ? '#92400e' : '#94a3b8';
+        unreadBtn.style.background = tab === 'unread' ? 'var(--md-surface-low)' : 'transparent';
+        unreadBtn.style.borderBottom = tab === 'unread' ? '2px solid var(--md-primary)' : '2px solid transparent';
+        unreadBtn.style.color = tab === 'unread' ? 'var(--md-primary)' : 'var(--md-muted)';
     }
     if (readBtn) {
-        readBtn.style.background = tab === 'read' ? '#f8fafc' : 'transparent';
-        readBtn.style.borderBottom = tab === 'read' ? '2px solid #64748b' : '2px solid transparent';
-        readBtn.style.color = tab === 'read' ? '#334155' : '#94a3b8';
+        readBtn.style.background = tab === 'read' ? 'var(--md-surface-low)' : 'transparent';
+        readBtn.style.borderBottom = tab === 'read' ? '2px solid var(--md-outline)' : '2px solid transparent';
+        readBtn.style.color = tab === 'read' ? 'var(--md-primary)' : 'var(--md-muted)';
     }
     renderNotifList();
 }
@@ -2752,18 +2765,18 @@ function renderNotifList() {
     const list = document.getElementById('notif-list');
     const filtered = notifications.filter(n => notifTab === 'unread' ? !n.read : n.read);
     if (filtered.length === 0) {
-        list.innerHTML = `<p style="color: #94a3b8; text-align: center; padding: 15px;">${notifTab === 'unread' ? 'אין הודעות חדשות' : 'אין הודעות שנקראו'}</p>`;
+        list.innerHTML = `<div style="color:var(--md-muted);text-align:center;padding:15px;">${emptyStateArt('notifications-empty',true)}${notifTab === 'unread' ? 'אין הודעות חדשות' : 'אין הודעות שנקראו'}</div>`;
         return;
     }
     list.innerHTML = filtered.map((n) => {
         const idx = notifications.indexOf(n);
         const bg = n.read ? '#f8fafc' : '#fffbeb';
         if (n.html) {
-            return `<div style="padding: 8px 10px; border-bottom: 1px solid #eee; background: ${bg}; cursor:pointer;" onclick="markNotifRead(${idx})">${n.html}<div style="text-align:left;"><small style="color:#94a3b8;">${n.time}</small></div></div>`;
+            return `<div style="padding: 8px 10px; border-bottom: 1px solid var(--md-outline); background: ${bg}; cursor:pointer;" onclick="markNotifRead(${idx})">${n.html}<div style="text-align:left;"><small style="color:var(--md-muted);">${n.time}</small></div></div>`;
         }
-        return `<div style="padding: 6px 10px; border-bottom: 1px solid #f1f5f9; background: ${bg}; cursor:pointer;" onclick="markNotifRead(${idx})">
+        return `<div style="padding: 6px 10px; border-bottom: 1px solid var(--md-outline); background: ${bg}; cursor:pointer;" onclick="markNotifRead(${idx})">
             <div style="font-weight: ${n.read ? 'normal' : 'bold'}; font-size:0.82rem; line-height:1.35;">${n.text}</div>
-            <small style="color: #94a3b8;">${n.time}</small>
+            <small style="color: var(--md-muted);">${n.time}</small>
         </div>`;
     }).join('');
 }
@@ -3020,7 +3033,7 @@ async function notesApp_init() {
     document.getElementById('notes-empty-state').style.display = 'flex';
     document.getElementById('notes-editor').style.display = 'none';
     document.getElementById('notes-toolbar').style.display = 'none';
-    document.getElementById('notes-list').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:1rem;font-size:0.85rem;">טוען...</div>';
+    document.getElementById('notes-list').innerHTML = '<div style="text-align:center;color:var(--md-muted);padding:1rem;font-size:0.85rem;">טוען...</div>';
 
     if (supabaseClient && currentUser && _notesApp.context?.bookName) {
         await _notesApp_loadFromDB();
@@ -3065,16 +3078,16 @@ function _notesApp_renderList() {
     const list = document.getElementById('notes-list');
     if (!list) return;
     if (!_notesApp.notes.length) {
-        list.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:1rem;font-size:0.85rem;">אין עדיין דפים במחברת זו.</div>';
+        list.innerHTML = `<div style="text-align:center;color:var(--md-muted);padding:1rem;font-size:0.85rem;">${emptyStateArt('notebook-empty',true)}אין עדיין דפים במחברת זו.</div>`;
         return;
     }
     list.innerHTML = _notesApp.notes.map(n => `
         <div class="notes-item${n.id === _notesApp.activeId ? ' notes-active' : ''}" onclick="notesApp_loadNoteEl(event,'${String(n.id).replace(/'/g, "\\'")}',this)"
-            style="display:flex;align-items:center;justify-content:space-between;padding:0.65rem 0.85rem;border-radius:8px;cursor:pointer;margin-bottom:3px;transition:background 0.15s;border:2px solid transparent;${n.id === _notesApp.activeId ? 'background:#eff6ff;border-color:#3b82f6;color:#1e40af;font-weight:700;' : ''}">
+            style="display:flex;align-items:center;justify-content:space-between;padding:0.65rem 0.85rem;border-radius:8px;cursor:pointer;margin-bottom:3px;transition:background 0.15s;border:2px solid transparent;${n.id === _notesApp.activeId ? 'background:#eff6ff;border-color:var(--md-outline);color:var(--md-primary);font-weight:700;' : ''}">
             <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.88rem;">${n.title}</span>
             <div style="display:flex;gap:4px;flex-shrink:0;">
-                <button onclick="event.stopPropagation();notesApp_renameNote('${String(n.id).replace(/'/g, "\\'")}',this)" style="background:none;border:none;cursor:pointer;color:#94a3b8;padding:2px 4px;" title="שנה שם"><i class="fas fa-pen" style="font-size:0.75rem;"></i></button>
-                <button onclick="event.stopPropagation();notesApp_deleteNote('${String(n.id).replace(/'/g, "\\'")}',this)" style="background:none;border:none;cursor:pointer;color:#94a3b8;padding:2px 4px;" title="מחק"><i class="fas fa-trash-alt" style="font-size:0.75rem;"></i></button>
+                <button onclick="event.stopPropagation();notesApp_renameNote('${String(n.id).replace(/'/g, "\\'")}',this)" style="background:none;border:none;cursor:pointer;color:var(--md-muted);padding:2px 4px;" title="שנה שם"><i class="fas fa-pen" style="font-size:0.75rem;"></i></button>
+                <button onclick="event.stopPropagation();notesApp_deleteNote('${String(n.id).replace(/'/g, "\\'")}',this)" style="background:none;border:none;cursor:pointer;color:var(--md-muted);padding:2px 4px;" title="מחק"><i class="fas fa-trash-alt" style="font-size:0.75rem;"></i></button>
             </div>
         </div>`).join('');
 }
@@ -3186,7 +3199,7 @@ async function notesApp_saveNotes(showFeedback) {
         if (btn) {
             const orig = btn.innerHTML;
             btn.innerHTML = '<i class="fas fa-check"></i> נשמר!';
-            btn.style.borderColor = '#22c55e'; btn.style.color = '#22c55e';
+            btn.style.borderColor = 'var(--md-primary)'; btn.style.color = 'var(--md-primary)';
             setTimeout(() => { btn.innerHTML = orig; btn.style.borderColor = 'white'; btn.style.color = 'white'; }, 2000);
         }
     }
@@ -3296,7 +3309,7 @@ try {
 
             if (followerProfiles && followerProfiles.length > 0) {
                 const senderName = currentUser.displayName || currentUser.email;
-                const updateMsg = `המשתמש <strong>${senderName}</strong> סיים את <strong>${bookName}</strong>! <button style="display:inline-block; margin-right:8px; padding:3px 10px; background:#f59e0b; color:#fff; border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="addSiyumReactionByBookUser('${currentUser.id}','${bookName}',this)">🎉 מזל טוב!</button>`;
+                const updateMsg = `המשתמש <strong>${senderName}</strong> סיים את <strong>${bookName}</strong>! <button style="display:inline-block; margin-right:8px; padding:3px 10px; background:var(--md-primary); color:var(--md-on-primary); border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="addSiyumReactionByBookUser('${currentUser.id}','${bookName}',this)">🎉 מזל טוב!</button>`;
 
                 for (const fp of followerProfiles) {
                     let rpcOk = false;
@@ -3406,7 +3419,7 @@ async function updateProgress(goalId, change, btnElement = null) {
 
             if (fillEl) {
                 fillEl.style.width = `${dailyPercent}%`;
-                fillEl.style.background = isDailyDone ? '#16a34a' : 'var(--accent)';
+                fillEl.style.background = isDailyDone ? 'var(--md-primary)' : 'var(--accent)';
             }
         }
 
@@ -3422,8 +3435,8 @@ async function updateProgress(goalId, change, btnElement = null) {
                     const statusSpan = taskRow.querySelector('.task-highlight') || taskRow.querySelector('span');
                     if (statusSpan) {
                         statusSpan.innerHTML = '<i class="fas fa-check-circle"></i> השלמת את הלימוד היומי';
-                        statusSpan.style.color = '#16a34a';
-                        statusSpan.style.background = '#dcfce7';
+                        statusSpan.style.color = 'var(--md-primary)';
+                        statusSpan.style.background = 'var(--md-surface-low)';
                     }
                 }
             }
@@ -3457,7 +3470,7 @@ function showClickFeedback(btn, change) {
     const span = document.createElement('span');
     span.className = 'progress-feedback';
     span.innerText = change > 0 ? `+${change}` : change;
-    span.style.color = change > 0 ? '#16a34a' : '#ef4444';
+    span.style.color = change > 0 ? 'var(--md-primary)' : 'var(--md-primary)';
 
     const rect = btn.getBoundingClientRect();
     const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
@@ -3484,31 +3497,31 @@ async function setRoadmapFilter(status, btn) {
     _roadmapFilter = status;
     const modal = document.getElementById('roadmapModal');
     modal.querySelectorAll('.roadmap-tab').forEach(b => {
-        b.style.background = 'transparent'; b.style.color = '#64748b';
+        b.style.background = 'transparent'; b.style.color = 'var(--md-muted)';
     });
     if (btn) { btn.style.background = 'var(--card-bg)'; btn.style.color = 'var(--text-main)'; }
     const area = document.getElementById('roadmap-list-area');
     if (!area) return;
-    area.innerHTML = '<div style="text-align:center;padding:2rem;color:#94a3b8;">טוען...</div>';
+    area.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--md-muted);">טוען...</div>';
     const { data, error } = await supabaseClient.from('roadmap').select('*').eq('status', status).order('created_at', { ascending: false });
     if (error || !data?.length) {
-        area.innerHTML = '<div style="text-align:center;padding:2rem;color:#94a3b8;">אין פריטים בקטגוריה זו</div>';
+        area.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--md-muted);">${emptyStateArt('learning-empty',true)}אין פריטים בקטגוריה זו</div>`;
         return;
     }
     const statusColors = { 'בוצע': '#16a34a', 'בטיפול': '#f59e0b', 'בתכנון': '#6366f1' };
     const statusIcons = {
-        'בוצע': '<i class="fas fa-check-circle" style="color:#16a34a;font-size:1.2rem;"></i>',
-        'בטיפול': '<i class="fas fa-wrench" style="color:#f59e0b;font-size:1.2rem;"></i>',
-        'בתכנון': '<i class="fas fa-clipboard-list" style="color:#6366f1;font-size:1.2rem;"></i>'
+        'בוצע': '<i class="fas fa-check-circle" style="color:var(--md-primary);font-size:1.2rem;"></i>',
+        'בטיפול': '<i class="fas fa-wrench" style="color:var(--md-primary);font-size:1.2rem;"></i>',
+        'בתכנון': '<i class="fas fa-clipboard-list" style="color:var(--md-primary);font-size:1.2rem;"></i>'
     };
     area.innerHTML = data.map(item => `
         <div style="background:var(--bg,#f8fafc);border-radius:0.75rem;padding:1rem;border:1px solid var(--border-color);display:flex;gap:0.75rem;align-items:flex-start;">
-            <span style="flex-shrink:0;margin-top:2px;">${statusIcons[item.status] || '<i class="fas fa-map-marker-alt" style="color:#94a3b8;font-size:1.2rem;"></i>'}</span>
+            <span style="flex-shrink:0;margin-top:2px;">${statusIcons[item.status] || '<i class="fas fa-map-marker-alt" style="color:var(--md-muted);font-size:1.2rem;"></i>'}</span>
             <div style="flex:1;">
                 <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.25rem;">${sanitizeChatHtml(item.title || '')}</div>
-                ${item.description ? `<div style="font-size:0.82rem;color:#64748b;">${sanitizeChatHtml(item.description)}</div>` : ''}
+                ${item.description ? `<div style="font-size:0.82rem;color:var(--md-muted);">${sanitizeChatHtml(item.description)}</div>` : ''}
             </div>
-            <span style="background:${statusColors[item.status] || '#94a3b8'}22;color:${statusColors[item.status] || '#94a3b8'};border-radius:999px;padding:2px 10px;font-size:0.72rem;font-weight:700;white-space:nowrap;flex-shrink:0;">${item.status}</span>
+            <span style="background:${statusColors[item.status] || 'var(--md-surface-low)'}22;color:${statusColors[item.status] || 'var(--md-muted)'};border-radius:999px;padding:2px 10px;font-size:0.72rem;font-weight:700;white-space:nowrap;flex-shrink:0;">${item.status}</span>
         </div>`).join('');
     modal.querySelectorAll('.roadmap-tab').forEach(b => {
         if (b.textContent.trim() === status) { b.style.background = 'var(--card-bg)'; b.style.color = 'var(--text-main)'; }
@@ -3531,7 +3544,7 @@ async function loadVideoClasses() {
                 <span style="font-size:0.875rem;color:var(--text-muted,#64748b);line-height:1.5;">שיעורי הווידאו בשלבי פיתוח — ייתכן ולא יהיו שיעורים זמינים כרגע</span>
             </div>
             ${[1,2,3].map(()=>`
-            <div style="display:flex;gap:0.75rem;align-items:center;background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);background-size:200% 100%;animation:vc-shimmer 1.5s infinite;border-radius:0.75rem;padding:0.75rem;border:1px solid #e2e8f0;">
+            <div style="display:flex;gap:0.75rem;align-items:center;background:var(--md-primary-container);background-size:200% 100%;animation:vc-shimmer 1.5s infinite;border-radius:0.75rem;padding:0.75rem;border:1px solid var(--md-outline);">
                 <div style="width:80px;height:54px;border-radius:8px;background:rgba(0,0,0,0.07);flex-shrink:0;"></div>
                 <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
                     <div style="height:14px;background:rgba(0,0,0,0.08);border-radius:4px;width:70%;"></div>
@@ -3549,7 +3562,7 @@ async function loadVideoClasses() {
                     <i class="fas fa-tools" style="color:var(--accent,#f59e0b);font-size:1rem;flex-shrink:0;"></i>
                     <span style="font-size:0.875rem;color:var(--text-muted,#64748b);line-height:1.5;">שיעורי הווידאו בשלבי פיתוח — ייתכן ולא יהיו שיעורים זמינים כרגע</span>
                 </div>
-                <div style="text-align:center;padding:1.5rem;color:#94a3b8;"><i class="fas fa-video" style="font-size:2rem;margin-bottom:0.5rem;display:block;"></i>אין שיעורים זמינים כרגע</div>
+                <div style="text-align:center;padding:1.5rem;color:var(--md-muted);">${emptyStateArt('lessons-empty')}אין שיעורים זמינים כרגע</div>
             </div>
         `;
         return;
@@ -3562,14 +3575,14 @@ async function loadVideoClasses() {
     `;
     area.innerHTML = banner + data.map(s => {
         const isLive = s.is_live;
-        const thumb = s.thumbnail_url ? `<img src="${s.thumbnail_url}" style="width:80px;height:54px;object-fit:cover;border-radius:8px;flex-shrink:0;" onerror="this.style.display='none'">` : `<div style="width:80px;height:54px;background:#1e293b;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-play-circle" style="color:#ef4444;font-size:1.4rem;"></i></div>`;
+        const thumb = s.thumbnail_url ? `<img src="${s.thumbnail_url}" style="width:80px;height:54px;object-fit:cover;border-radius:8px;flex-shrink:0;" onerror="this.style.display='none'">` : `<div style="width:80px;height:54px;background:var(--md-primary-container);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-play-circle" style="color:var(--md-primary);font-size:1.4rem;"></i></div>`;
         return `<div onclick="window.open('${s.video_url || '#'}','_blank')" style="display:flex;gap:0.75rem;align-items:center;background:var(--bg,#f8fafc);border-radius:0.75rem;padding:0.75rem;border:1px solid var(--border-color);cursor:pointer;transition:box-shadow 0.15s;" onmouseenter="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.08)'" onmouseleave="this.style.boxShadow='none'">
             ${thumb}
             <div style="flex:1;min-width:0;">
                 <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sanitizeChatHtml(s.title || 'שיעור')}</div>
-                ${s.rabbi_name ? `<div style="font-size:0.78rem;color:#64748b;margin-top:2px;">הרב ${sanitizeChatHtml(s.rabbi_name)}</div>` : ''}
+                ${s.rabbi_name ? `<div style="font-size:0.78rem;color:var(--md-muted);margin-top:2px;">הרב ${sanitizeChatHtml(s.rabbi_name)}</div>` : ''}
             </div>
-            ${isLive ? `<span style="background:#ef4444;color:white;border-radius:999px;padding:2px 10px;font-size:0.7rem;font-weight:800;flex-shrink:0;">● LIVE</span>` : ''}
+            ${isLive ? `<span style="background:var(--md-primary-container);color:var(--md-ink);border-radius:999px;padding:2px 10px;font-size:0.7rem;font-weight:800;flex-shrink:0;">● LIVE</span>` : ''}
         </div>`;
     }).join('');
 }
@@ -3868,7 +3881,7 @@ function renderChavrutaResultsPage() {
     container.innerHTML = '';
 
     if (filtered.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:50px;">יש כאן חפצא (חיפוש), אבל אין גברא (חברותא)... נסה להסיר כמה מגבלות, אולי החברותא שלך מסתתר מאחורי סינון אחר.</div>`;
+        container.innerHTML = `<div style="text-align:center; color:var(--md-muted); padding:30px;">${emptyStateArt('chavruta-no-match')}יש כאן חפצא (חיפוש), אבל אין גברא (חברותא)... נסה להסיר כמה מגבלות, אולי החברותא שלך מסתתר מאחורי סינון אחר.</div>`;
         return;
     }
 
@@ -3908,7 +3921,7 @@ function renderChavrutaResultsPage() {
                 <div class="flex flex-wrap gap-2">
                     <span class="bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded-full text-xs font-medium">לומד: ${currentSearchBook}</span>
                     ${!isAnon ? `<span class="bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded-full text-xs font-medium">דרגה: ${user.rank || getRankName(user.learned || 0)}</span>` : ''}
-                    ${user.hasActiveChavrutaForBook ? `<span style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;" class="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"><i class="fas fa-users" style="font-size:0.65rem;"></i> לומד כבר עם מישהו</span>` : ''}
+                    ${user.hasActiveChavrutaForBook ? `<span style="background:var(--md-surface-low);color:var(--md-primary);border:1px solid var(--md-outline);" class="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"><i class="fas fa-users" style="font-size:0.65rem;"></i> לומד כבר עם מישהו</span>` : ''}
                     ${user.studyModeLabel ? (() => {
                         const modeColors = { 'עיון': '#e8951a', 'עיון קל': '#6366f1', 'בקיאות': '#10b981' };
                         const c = modeColors[user.studyModeLabel] || '#64748b';
@@ -4121,11 +4134,11 @@ function markDailyGoalDone(goalId) {
     const taskRow = document.getElementById(`daily-task-${goalId}`);
     if (taskRow) {
         const fillEl = taskRow.querySelector('.daily-progress-fill');
-        if (fillEl) { fillEl.style.width = '100%'; fillEl.style.background = '#16a34a'; }
+        if (fillEl) { fillEl.style.width = '100%'; fillEl.style.background = 'var(--md-primary)'; }
         taskRow.classList.add('daily-goal-reached');
         const statusSpan = taskRow.querySelector('.task-highlight');
         if (statusSpan) {
-            statusSpan.outerHTML = `<span style="color:#16a34a; font-weight:bold; font-size:0.9rem;"><i class="fas fa-check-circle"></i> השלמת את הלימוד היומי</span>`;
+            statusSpan.outerHTML = `<span style="color:var(--md-primary); font-weight:bold; font-size:0.9rem;"><i class="fas fa-check-circle"></i> השלמת את הלימוד היומי</span>`;
         }
         const btn = taskRow.querySelector('button');
         if (btn) btn.remove();
@@ -4317,7 +4330,7 @@ function renderCalendar() {
             html += `</div></section>`;
         }
     }
-    if (!hasEvents) html += '<div style="text-align:center; color:#94a3b8; padding:20px;">אין זמני לימוד קבועים.</div>';
+    if (!hasEvents) html += `<div style="text-align:center; color:var(--md-muted); padding:20px;">${emptyStateArt('calendar-empty')}אין זמני לימוד קבועים.</div>`;
 
     html += '</div>';
     container.innerHTML = html;
@@ -4426,7 +4439,7 @@ async function cancelChavrutaBook(partnerIdentifier, bookName) {
 async function renderMazalTovInMainArea() {
     const main = document.getElementById('chat-main-area');
     main.innerHTML = `
-        <div class="chat-header" style="border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; padding: 15px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; position:relative; overflow:hidden;">
+        <div class="chat-header" style="border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; padding: 15px; background:var(--md-primary-container); color: var(--md-ink); position:relative; overflow:hidden;">
             <div style="display:flex; align-items:center; gap:8px; position:relative; z-index:1;">
                 <span style="font-size:1.4rem;">🎊</span>
                 <span style="font-weight:800; font-size:1.05rem;">לוח סיומים - מזל טוב!</span>
@@ -4437,7 +4450,7 @@ async function renderMazalTovInMainArea() {
             </div>
             <div style="position:absolute;inset:0;background:url('data:image/svg+xml,%3Csvg width=\'100\' height=\'100\' viewBox=\'0 0 100 100\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Ccircle cx=\'10\' cy=\'10\' r=\'2\' fill=\'white\' opacity=\'0.2\'/%3E%3Ccircle cx=\'30\' cy=\'20\' r=\'1.5\' fill=\'white\' opacity=\'0.15\'/%3E%3Ccircle cx=\'70\' cy=\'15\' r=\'2.5\' fill=\'white\' opacity=\'0.18\'/%3E%3Ccircle cx=\'90\' cy=\'8\' r=\'1\' fill=\'white\' opacity=\'0.25\'/%3E%3C/svg%3E') repeat;"></div>
         </div>
-        <div class="chat-body" id="mazaltov-chat-body" style="border-radius: 0 0 12px 12px; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; background:linear-gradient(180deg, #fffbeb 0%, #fefce8 100%);">
+        <div class="chat-body" id="mazaltov-chat-body" style="border-radius: 0 0 12px 12px; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; background:var(--md-primary-container);">
             <div id="mazaltov-main-container"></div>
         </div>
     `;
@@ -4464,11 +4477,11 @@ let siyumin = null;
         const isNoTable = error.code === '42P01' || (error.message && error.message.includes('does not exist'));
         const isPermError = error.code === '42501' || (error.message && (error.message.includes('permission') || error.message.includes('policy')));
         if (isNoTable) {
-            container.innerHTML = '<p style="text-align:center; color:#94a3b8;">עדיין אין סיומים בלוח. היה הראשון לסיים!</p>';
+            container.innerHTML = `<div style="text-align:center; color:var(--md-muted);">${emptyStateArt('completions-empty')}עדיין אין סיומים בלוח. היה הראשון לסיים!</div>`;
         } else if (isPermError) {
-            container.innerHTML = '<p style="text-align:center; color:#94a3b8;">לוח הסיומים אינו זמין כרגע. יש להגדיר הרשאות צפייה בטבלת siyum_board.</p>';
+            container.innerHTML = '<p style="text-align:center; color:var(--md-muted);">לוח הסיומים אינו זמין כרגע. יש להגדיר הרשאות צפייה בטבלת siyum_board.</p>';
         } else {
-            container.innerHTML = `<p style="text-align:center; color:#ef4444;">שגיאה בטעינת הלוח: ${error.message || 'שגיאה לא ידועה'}</p>`;
+            container.innerHTML = `<p style="text-align:center; color:var(--md-primary);">שגיאה בטעינת הלוח: ${error.message || 'שגיאה לא ידועה'}</p>`;
         }
         return;
     }
@@ -4504,7 +4517,7 @@ const siyumIds = rawSiyumin.map(s => s.id);
     }
 
     if (!siyumin || siyumin.length === 0) {
-        container.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:30px;"><span style="font-size:3rem;">📖</span><br>עדיין אין סיומים בלוח. היה הראשון לסיים!</div>';
+        container.innerHTML = `<div style="text-align:center; color:var(--md-muted); padding:30px;">${emptyStateArt('completions-empty')}עדיין אין סיומים בלוח. היה הראשון לסיים!</div>`;
         return;
     }
 
@@ -4528,16 +4541,16 @@ const siyumIds = rawSiyumin.map(s => s.id);
         const div = document.createElement('div');
         div.style.cssText = `display:flex; gap:10px; align-items:flex-end; margin-bottom:16px; ${isAlt ? 'flex-direction:row-reverse;' : ''}`;
         div.innerHTML = `
-            <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:0 4px 12px rgba(245,158,11,0.3);">${emoji}</div>
-            <div style="max-width:80%;background:white;border-radius:${isAlt?'18px 18px 4px 18px':'18px 18px 18px 4px'};padding:12px 16px;box-shadow:0 2px 12px rgba(245,158,11,0.15);border:1px solid #fde68a;position:relative;">
-                <div style="font-size:0.7rem;color:#92400e;font-weight:700;margin-bottom:4px;letter-spacing:0.02em;">🎉 לוח הסיומים</div>
-                <div style="font-size:0.97rem;color:#1e293b;line-height:1.5;">
-                    <strong style="cursor:pointer;text-decoration:underline;color:#d97706;" onclick="showUserDetails('${userId}')">${name}</strong>
-                    סיים את <strong style="color:#0f172a;">${siyum.book_name}</strong>! 🏆
+            <div style="width:42px;height:42px;border-radius:50%;background:var(--md-primary-container);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:none;">${emoji}</div>
+            <div style="max-width:80%;background:var(--md-surface);border-radius:${isAlt?'18px 18px 4px 18px':'18px 18px 18px 4px'};padding:12px 16px;box-shadow:none;border:1px solid var(--md-outline);position:relative;">
+                <div style="font-size:0.7rem;color:var(--md-primary);font-weight:700;margin-bottom:4px;letter-spacing:0.02em;">🎉 לוח הסיומים</div>
+                <div style="font-size:0.97rem;color:var(--md-primary);line-height:1.5;">
+                    <strong style="cursor:pointer;text-decoration:underline;color:var(--md-primary);" onclick="showUserDetails('${userId}')">${name}</strong>
+                    סיים את <strong style="color:var(--md-primary);">${siyum.book_name}</strong>! 🏆
                 </div>
-                <div style="font-size:0.72rem;color:#92400e;margin-top:6px;opacity:0.75;">${dateStr}</div>
+                <div style="font-size:0.72rem;color:var(--md-primary);margin-top:6px;opacity:0.75;">${dateStr}</div>
                 <div style="margin-top:10px;">
-                    <button onclick="addSiyumReaction(${siyum.id}, this)" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border:none;border-radius:20px;padding:6px 14px;font-size:0.82rem;cursor:pointer;font-weight:700;box-shadow:0 3px 8px rgba(245,158,11,0.4);transition:all 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <button onclick="addSiyumReaction(${siyum.id}, this)" style="background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:20px;padding:6px 14px;font-size:0.82rem;cursor:pointer;font-weight:700;box-shadow:none;transition:all 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                         🥂 מזל טוב! <span id="siyum-count-${siyum.id}" style="background:rgba(255,255,255,0.25);padding:1px 7px;border-radius:10px;margin-right:3px;">${mazalTovCount}</span>
                     </button>
                 </div>
@@ -4601,12 +4614,12 @@ async function submitReport() {
             }
             const chatContainer = document.getElementById(`msgs-${target}`);
             if (chatContainer) {
-                chatContainer.innerHTML = '<div style="text-align:center;padding:40px;color:#94a3b8;"><i class="fas fa-ban" style="font-size:2rem;margin-bottom:8px;display:block;color:#ef4444;"></i>השיחה נחסמה בעקבות הדיווח ותבדק על ידי הניהול.</div>';
+                chatContainer.innerHTML = '<div style="text-align:center;padding:40px;color:var(--md-muted);"><i class="fas fa-ban" style="font-size:2rem;margin-bottom:8px;display:block;color:var(--danger);"></i>השיחה נחסמה בעקבות הדיווח ותבדק על ידי הניהול.</div>';
             }
             const chatWin = document.getElementById(`chat-window-${target}`);
             if (chatWin) {
                 const msgArea = chatWin.querySelector('.chat-messages-area');
-                if (msgArea) msgArea.innerHTML = '<div style="text-align:center;padding:40px;color:#94a3b8;"><i class="fas fa-ban" style="font-size:2rem;margin-bottom:8px;display:block;color:#ef4444;"></i>השיחה נחסמה בעקבות הדיווח.</div>';
+                if (msgArea) msgArea.innerHTML = '<div style="text-align:center;padding:40px;color:var(--md-muted);"><i class="fas fa-ban" style="font-size:2rem;margin-bottom:8px;display:block;color:var(--danger);"></i>השיחה נחסמה בעקבות הדיווח.</div>';
             }
             showToast("הדיווח נשלח. השיחה נחסמה עד לאישור הניהול.", "info");
         } else {
@@ -4700,7 +4713,7 @@ function setupRealtime() {
 let ctaHtml = '';
                 if (ann.cta_text && ann.cta_url) {
                     ctaHtml = `<br><br><a href="${ann.cta_url}" target="_blank" rel="noopener"
-                        style="display:inline-block;margin-top:8px;padding:8px 18px;background:#f59e0b;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold;">
+                        style="display:inline-block;margin-top:8px;padding:8px 18px;background:var(--md-primary-container);color:var(--md-ink);border-radius:8px;text-decoration:none;font-weight:bold;">
                         ${ann.cta_text}</a>`;
                 }
 
@@ -5210,14 +5223,14 @@ function toggleProfileMenu() {
         ? `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display='none'">`
         : `<i class="fas fa-user" style="font-size:1.1rem;color:var(--text-muted,#94a3b8);"></i>`;
     menu.innerHTML = `
-        <div onclick="toggleProfileMenu();switchScreen('my-profile');" style="cursor:pointer;padding:12px 14px;background:var(--bg,#f8fafc);border-radius:10px;margin-bottom:8px;border:1px solid var(--border-color,#e2e8f0);transition:background .15s;display:flex;align-items:center;gap:10px;" onmouseenter="this.style.background='var(--bg-hover,rgba(0,0,0,0.04))'" onmouseleave="this.style.background='var(--bg,#f8fafc)'">
+        <div onclick="toggleProfileMenu();switchScreen('my-profile');" style="cursor:pointer;padding:12px 14px;background:var(--bg,#f8fafc);border-radius:10px;margin-bottom:8px;border:1px solid var(--border-color,#e2e8f0);transition:background .15s;display:flex;align-items:center;gap:10px;" onmouseenter="this.style.background = 'var(--bg-hover,rgba(0,0,0,0.04))'" onmouseleave="this.style.background='var(--bg,var(--md-surface-low))'">
             <div style="width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--border-color,#e2e8f0);display:flex;align-items:center;justify-content:center;">${avatarHtml}</div>
             <div>
                 <div style="font-weight:800;font-size:0.95rem;color:var(--text-main);margin-bottom:2px;">${displayName || 'משתמש'}</div>
                 <div style="font-size:0.75rem;color:var(--text-muted,#64748b);" dir="ltr">${email}</div>
             </div>
         </div>
-        <div onclick="toggleProfileMenu();logoutWithConfirm();" style="cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;color:#ef4444;font-size:0.85rem;font-weight:600;transition:background .15s;" onmouseenter="this.style.background='rgba(239,68,68,0.06)'" onmouseleave="this.style.background='transparent'">
+        <div onclick="toggleProfileMenu();logoutWithConfirm();" style="cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;color:var(--md-primary);font-size:0.85rem;font-weight:600;transition:background .15s;" onmouseenter="this.style.background = 'var(--md-primary-container)'" onmouseleave="this.style.background='transparent'">
             <i class="fas fa-sign-out-alt"></i> התנתק
         </div>
     `;
@@ -5286,32 +5299,12 @@ function toggleGuestProfileMenu() {
 
     menu.innerHTML = `
         <div class="profile-menu-item" onclick="requireAuth()">
-            <i class="fas fa-medal"></i> הישגים
-        </div>
-        <div class="profile-menu-item" onclick="requireAuth()">
-            <i class="fas fa-store"></i> חנות הזכויות
-        </div>
-        <div class="profile-menu-item" onclick="requireAuth()">
-            <i class="fas fa-calendar-alt"></i> לוח זמנים
-        </div>
-        <div class="profile-menu-item" onclick="requireAuth()">
             <i class="fas fa-user-edit"></i> עריכת פרופיל
         </div>
-        <div class="profile-menu-item" onclick="requireAuth()">
-            <i class="fas fa-users"></i> עוקבים
-        </div>
-        <div class="profile-menu-item" style="display: flex; justify-content: space-between; align-items: center;">
-            <span><i class="fas fa-moon"></i> מצב לילה</span>
-            <label class="switch">
-                <input type="checkbox" id="darkModeSwitch" onchange="toggleDarkMode(event)">
-                <span class="slider"></span>
-            </label>
-        </div>
-        <div class="profile-menu-item" onclick="showAuthOverlay(); toggleProfileMenu();">
+        <div class="profile-menu-item" onclick="closeProfileMenu(); showAuthOverlay();">
             <i class="fas fa-sign-in-alt"></i> התחבר או הירשם
         </div>
     `;
-    if (document.getElementById('darkModeSwitch')) document.getElementById('darkModeSwitch').checked = localStorage.getItem('torahApp_darkMode') === 'true';
     menu.style.display = 'block';
 }
 
@@ -5395,7 +5388,7 @@ const siyumIds = (rawSiyumin || []).map(s => s.id).filter(Boolean);
     });
 
     if (!siyumin || siyumin.length === 0) {
-        container.innerHTML = '<p style="text-align:center; color:#94a3b8;">עדיין אין סיומים בלוח. היה הראשון לסיים!</p>';
+        container.innerHTML = `<div style="text-align:center; color:var(--md-muted);">${emptyStateArt('completions-empty')}עדיין אין סיומים בלוח. היה הראשון לסיים!</div>`;
         return;
     }
 
@@ -5409,15 +5402,15 @@ const siyumIds = (rawSiyumin || []).map(s => s.id).filter(Boolean);
         const div = document.createElement('div');
         div.style.cssText = `display:flex; gap:10px; align-items:flex-end; margin-bottom:14px; ${isAlt ? 'flex-direction:row-reverse;' : ''}`;
         div.innerHTML = `
-            <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;box-shadow:0 3px 10px rgba(245,158,11,0.3);">${emoji}</div>
+            <div style="width:38px;height:38px;border-radius:50%;background:var(--md-primary-container);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;box-shadow:none;">${emoji}</div>
             <div style="max-width:82%;background:var(--card-bg,#fff);border-radius:${isAlt?'16px 16px 4px 16px':'16px 16px 16px 4px'};padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,0.07);border:1px solid var(--border-color,#fde68a);">
-                <div style="font-size:0.67rem;color:#92400e;font-weight:700;margin-bottom:3px;">🎉 לוח הסיומים</div>
+                <div style="font-size:0.67rem;color:var(--md-primary);font-weight:700;margin-bottom:3px;">🎉 לוח הסיומים</div>
                 <div style="font-size:0.9rem;color:var(--text-main,#1e293b);line-height:1.5;">
                     <strong>${name}</strong> סיים את <strong>${siyum.book_name}</strong>! 🏆
                 </div>
-                <div style="font-size:0.7rem;color:#64748b;margin-top:4px;">${new Date(siyum.completed_at).toLocaleDateString('he-IL')}</div>
+                <div style="font-size:0.7rem;color:var(--md-muted);margin-top:4px;">${new Date(siyum.completed_at).toLocaleDateString('he-IL')}</div>
                 <div style="margin-top:8px;">
-                    <button onclick="addSiyumReaction(${siyum.id}, this)" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border:none;border-radius:16px;padding:5px 12px;font-size:0.78rem;cursor:pointer;font-weight:700;">
+                    <button onclick="addSiyumReaction(${siyum.id}, this)" style="background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:16px;padding:5px 12px;font-size:0.78rem;cursor:pointer;font-weight:700;">
                         🥂 מזל טוב! <span id="siyum-count-${siyum.id}" style="background:rgba(255,255,255,0.25);padding:1px 6px;border-radius:8px;margin-right:2px;">${mazalTovCount}</span>
                     </button>
                 </div>
@@ -5428,14 +5421,15 @@ const siyumIds = (rawSiyumin || []).map(s => s.id).filter(Boolean);
 
 function toggleDarkMode(e, forceState) {
     const body = document.body;
-    const isDark = forceState !== undefined ? forceState : e.target.checked;
+    const isDark = forceState !== undefined ? forceState :
+        (e?.target?.type === 'checkbox' ? e.target.checked : !body.classList.contains('dark-mode'));
 
     if (isDark) {
-        body.classList.add('dark-mode');
+        body.classList.add('dark-mode', 'dark');
     } else {
-        body.classList.remove('dark-mode');
+        body.classList.remove('dark-mode', 'dark');
     }
-    document.getElementById('darkModeSwitch').checked = isDark;
+    document.querySelectorAll('#darkModeSwitch').forEach(input => {input.checked = isDark;});
     localStorage.setItem('torahApp_darkMode', isDark);
 }
 
@@ -5448,10 +5442,10 @@ async function loadAds() {
     const container = document.getElementById('ads-container');
     try {
         
-        container.innerHTML = '<p style="text-align:center; color:#94a3b8;">אין פרסומות כרגע.</p>';
+        container.innerHTML = '<p style="text-align:center; color:var(--md-muted);">אין פרסומות כרגע.</p>';
         
     } catch (e) {
-        container.innerHTML = '<p style="text-align:center; color:#94a3b8;">אין פרסומות כרגע.</p>';
+        container.innerHTML = '<p style="text-align:center; color:var(--md-muted);">אין פרסומות כרגע.</p>';
     }
 }
 
@@ -5480,7 +5474,7 @@ let isVerboseNetworkLog = false;
 function toggleVerboseNetworkLog(btn) {
     isVerboseNetworkLog = !isVerboseNetworkLog;
     btn.textContent = isVerboseNetworkLog ? 'הסתר בקשות רקע' : 'הצג בקשות רקע';
-    btn.style.background = isVerboseNetworkLog ? '#16a34a' : '#334155';
+    btn.style.background = isVerboseNetworkLog ? 'var(--md-primary)' : 'var(--md-primary)';
 }
 function toggleDataWar() {
     window.isNetworkMonitorActive = !window.isNetworkMonitorActive;
@@ -5645,7 +5639,7 @@ async function openThread(msgId, text, chatId) {
     if (!area || !container) return;
 
     area.style.display = 'flex';
-    container.innerHTML = `<div style="background:#e2e8f0; padding:10px; border-radius:8px; margin-bottom:15px; font-size:0.9rem;"><strong>הודעת מקור:</strong><br>${text}</div>`;
+    container.innerHTML = `<div style="background:var(--md-surface-low); padding:10px; border-radius:8px; margin-bottom:15px; font-size:0.9rem;"><strong>הודעת מקור:</strong><br>${text}</div>`;
     container.innerHTML += `<div class="skeleton-thread-loading" style="padding:8px;">${getSkeletonHTML('chat', 3)}</div>`;
 
 setTimeout(() => {
@@ -5666,7 +5660,7 @@ const threadBookName = activeThreadChatId ? activeThreadChatId.replace('book:', 
     if (replies && replies.length > 0) {
         replies.forEach(rep => appendThreadMessage(rep, container));
     } else {
-        container.innerHTML += `<div style="text-align:center; color:#94a3b8; margin-top:20px;">אין תגובות בשרשור זה (עדיין)</div>`;
+        container.innerHTML += `<div style="text-align:center; color:var(--md-muted); margin-top:20px;">${emptyStateArt('thread-empty',true)}אין תגובות בשרשור זה (עדיין)</div>`;
     }
     container.scrollTop = container.scrollHeight;
     _subscribeToThread(msgId);
@@ -5682,7 +5676,7 @@ function appendThreadMessage(rep, container) {
     const likeDisabled = isMe ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : '';
 
     const isSubscribed = senderUser && senderUser.subscription && senderUser.subscription.level > 0;
-    const subIcon = isSubscribed ? `<i class="fas fa-crown" style="color:#d97706; font-size:0.7rem; margin-right:3px;" title="מנוי"></i>` : '';
+    const subIcon = isSubscribed ? `<i class="fas fa-crown" style="color:var(--md-primary); font-size:0.7rem; margin-right:3px;" title="מנוי"></i>` : '';
 
     const div = document.createElement('div');
     div.id = 'thread-msg-' + rep.id;
@@ -5691,11 +5685,11 @@ function appendThreadMessage(rep, container) {
     div.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <strong style="color:${isMe ? 'var(--primary)' : '#333'}; font-size:0.85rem;">${subIcon}${isMe ? 'אני' : senderName}</strong>
-            <span style="font-size:0.7rem; color:#94a3b8;">${new Date(rep.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</span>
+            <span style="font-size:0.7rem; color:var(--md-muted);">${new Date(rep.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
         <div style="font-size:0.9rem; margin-bottom:5px;">${cleanMsg}</div>
         
-        <div class="msg-reactions" style="justify-content:flex-start; gap:10px; border-top:1px solid #f1f5f9; padding-top:4px;">
+        <div class="msg-reactions" style="justify-content:flex-start; gap:10px; border-top:1px solid var(--md-outline); padding-top:4px;">
             <button class="reaction-btn" ${likeDisabled} onclick="toggleReaction('${rep.id}', 'like', this)"><i class="fas fa-thumbs-up"></i></button>
             <button class="reaction-btn" ${likeDisabled} onclick="toggleReaction('${rep.id}', 'dislike', this)"><i class="fas fa-thumbs-down"></i></button>
             
@@ -5755,7 +5749,7 @@ async function sendThreadMessage() {
     let finalContent = text;
     if (activeReply && activeReply.chatId === activeThreadChatId) {
         const safeReplyText = (activeReply.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        finalContent = `<div class="chat-quote" style="border-right:3px solid #94a3b8; padding:4px 8px; margin-bottom:6px; font-size:0.8rem; color:#64748b;"><strong>${activeReply.sender}:</strong> ${safeReplyText}</div>${text}`;
+        finalContent = `<div class="chat-quote" style="border-right:3px solid #94a3b8; padding:4px 8px; margin-bottom:6px; font-size:0.8rem; color:var(--md-muted);"><strong>${activeReply.sender}:</strong> ${safeReplyText}</div>${text}`;
         cancelReply(activeThreadChatId);
     }
 
@@ -5909,15 +5903,15 @@ function renderDafYomiBanner() {
     const markedKey = `dafYomiMarked_${todayKey}`;
     if (actionArea) {
         if (!dafGoal) {
-            actionArea.innerHTML = `<button onclick="joinCycle('daf-yomi')" style="background:#6366f1; color:#fff; border:none; border-radius:0.6rem; padding:0.45rem 1rem; font-size:0.85rem; font-weight:600; cursor:pointer; white-space:nowrap;">+ הצטרף לדף היומי</button>`;
+            actionArea.innerHTML = `<button onclick="joinCycle('daf-yomi')" style="background:var(--md-primary); color:var(--md-on-primary); border:none; border-radius:0.6rem; padding:0.45rem 1rem; font-size:0.85rem; font-weight:600; cursor:pointer; white-space:nowrap;">+ הצטרף לדף היומי</button>`;
         } else if (localStorage.getItem(markedKey)) {
             actionArea.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
-                <i class="fas fa-check-circle" style="font-size:1.3rem; color:#6366f1;"></i>
-                <span style="font-size:0.75rem; font-weight:700; color:#4338ca;">כבר למדת היום!</span>
-                <span style="font-size:0.7rem; color:#818cf8;">כל הכבוד!</span>
+                <i class="fas fa-check-circle" style="font-size:1.3rem; color:var(--md-primary);"></i>
+                <span style="font-size:0.75rem; font-weight:700; color:var(--md-primary);">כבר למדת היום!</span>
+                <span style="font-size:0.7rem; color:var(--md-primary);">כל הכבוד!</span>
             </div>`;
         } else {
-            actionArea.innerHTML = `<button id="daf-yomi-btn" onclick="markDafYomiLearned(this)" style="background:#6366f1; color:#fff; border:none; border-radius:0.6rem; padding:0.45rem 1rem; font-size:0.85rem; font-weight:600; cursor:pointer; white-space:nowrap;">✓ למדתי היום</button>`;
+            actionArea.innerHTML = `<button id="daf-yomi-btn" onclick="markDafYomiLearned(this)" style="background:var(--md-primary); color:var(--md-on-primary); border:none; border-radius:0.6rem; padding:0.45rem 1rem; font-size:0.85rem; font-weight:600; cursor:pointer; white-space:nowrap;">✓ למדתי היום</button>`;
         }
     }
     if (typeof updateBannersRowLayout === 'function') updateBannersRowLayout();
@@ -5940,9 +5934,9 @@ async function markDafYomiLearned(btnEl) {
     const actionArea = document.getElementById('daf-yomi-action-area');
     if (actionArea) {
         actionArea.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
-            <i class="fas fa-check-circle" style="font-size:1.3rem; color:#6366f1;"></i>
-            <span style="font-size:0.75rem; font-weight:700; color:#4338ca;">כבר למדת היום!</span>
-            <span style="font-size:0.7rem; color:#818cf8;">כל הכבוד!</span>
+            <i class="fas fa-check-circle" style="font-size:1.3rem; color:var(--md-primary);"></i>
+            <span style="font-size:0.75rem; font-weight:700; color:var(--md-primary);">כבר למדת היום!</span>
+            <span style="font-size:0.7rem; color:var(--md-primary);">כל הכבוד!</span>
         </div>`;
     }
     showDafYomiToast(dafYomiToday || 'הדף היומי');
@@ -6026,14 +6020,14 @@ function renderDafYomiTrackerGrid() {
         <div style="background:${bgColor}; border:1px solid ${borderColor}; border-radius:0.75rem; padding:0.6rem 0.75rem; ${isCurrent ? 'box-shadow:0 0 0 2px #fde68a;' : ''}">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
                 <div style="font-weight:700; font-size:0.85rem; color:var(--text-main);">${book.name}${isCurrent ? ' 📖' : ''}</div>
-                ${isDone ? `<span style="font-size:0.62rem; color:#16a34a; background:#dcfce7; border-radius:4px; padding:1px 5px; white-space:nowrap;">✓ סיום</span>` : isCurrent ? `<span style="font-size:0.62rem; color:#b45309; background:#fef3c7; border-radius:4px; padding:1px 5px; white-space:nowrap;">נלמד כעת</span>` : isSynced ? `<span title="מסונכרן עם הספרים שלך" style="font-size:0.62rem; color:#6366f1; background:#eef2ff; border-radius:4px; padding:1px 5px; white-space:nowrap;">🔗 מסונכרן</span>` : ''}
+                ${isDone ? `<span style="font-size:0.62rem; color:var(--md-primary); background:var(--md-surface-low); border-radius:4px; padding:1px 5px; white-space:nowrap;">✓ סיום</span>` : isCurrent ? `<span style="font-size:0.62rem; color:var(--md-primary); background:var(--md-surface-low); border-radius:4px; padding:1px 5px; white-space:nowrap;">נלמד כעת</span>` : isSynced ? `<span title="מסונכרן עם הספרים שלך" style="font-size:0.62rem; color:var(--md-primary); background:var(--md-surface); border-radius:4px; padding:1px 5px; white-space:nowrap;">🔗 מסונכרן</span>` : ''}
             </div>
-            <div style="font-size:0.7rem; color:#64748b; margin-bottom:6px;">${learned} / ${maxDafim} דפים</div>
+            <div style="font-size:0.7rem; color:var(--md-muted); margin-bottom:6px;">${learned} / ${maxDafim} דפים</div>
             <div style="background:var(--border-color); border-radius:4px; height:4px; margin-bottom:6px;">
-                <div style="height:100%; background:#22c55e; border-radius:4px; width:${pct}%; transition:width 0.2s;"></div>
+                <div style="height:100%; background:var(--md-primary-container); border-radius:4px; width:${pct}%; transition:width 0.2s;"></div>
             </div>
             ${isSynced
-                ? `<div style="font-size:0.65rem; color:#6366f1; text-align:center; padding-top:2px;">מתעדכן מהספרים שלך</div>`
+                ? `<div style="font-size:0.65rem; color:var(--md-primary); text-align:center; padding-top:2px;">מתעדכן מהספרים שלך</div>`
                 : `<div style="display:flex; align-items:center; gap:4px; justify-content:center;">
                     <button onclick="adjustDafYomiTracker('${book.name}',${maxDafim},-1)" style="width:22px; height:22px; border:1px solid var(--border-color); background:var(--card-bg); border-radius:4px; cursor:pointer; font-size:0.9rem; display:flex; align-items:center; justify-content:center;">−</button>
                     <input type="number" id="dafTrack_${book.name}" value="${learned}" min="0" max="${maxDafim}"
@@ -6169,7 +6163,7 @@ function visualizeNetworkActivity(type, details) {
         description += ` מ-${fromName}`;
     }
 
-    entry.innerHTML = `<span style="color:#64748b">[${time}]</span> <span style="color:${color}">${icon} ${typeLabel}</span>: ${description} ${status ? `(${status})` : ''}`;
+    entry.innerHTML = `<span style="color:var(--md-muted)">[${time}]</span> <span style="color:${color}">${icon} ${typeLabel}</span>: ${description} ${status ? `(${status})` : ''}`;
 
     log.insertBefore(entry, log.firstChild);
     if (log.children.length > 30) log.lastChild.remove();
@@ -6285,23 +6279,23 @@ function showAchievements() {
                 <strong>דרגה: ${currentRank}</strong>
                 <span>${totalLearned} דפים</span>
             </div>
-            <div class="progress-container" style="height:15px; background:#e2e8f0;">
+            <div class="progress-container" style="height:15px; background:var(--md-surface-low);">
                 <div class="progress-bar" style="width:${Math.min(100, (totalLearned / nextThreshold) * 100)}%;"></div>
             </div>
-            <div style="text-align:center; font-size:0.9rem; color:#64748b; margin-top:5px;">
+            <div style="text-align:center; font-size:0.9rem; color:var(--md-muted); margin-top:5px;">
                 ${remaining > 0 ? `עוד ${remaining} דפים לדרגת <strong>${nextRank}</strong>` : 'הגעת לפסגה!'}
             </div>
         </div>
         
-        <div style="margin:20px 0; border-top:1px solid #eee; padding-top:20px;">
+        <div style="margin:20px 0; border-top:1px solid var(--md-outline); padding-top:20px;">
             <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
                 <strong>רייטינג: ${ratingRank}</strong>
                 <span>${rating} נקודות</span>
             </div>
-            <div class="progress-container" style="height:15px; background:#e2e8f0;">
-                <div class="progress-bar" style="width:${ratingProgress}%; background: linear-gradient(90deg, #ec4899, #8b5cf6);"></div>
+            <div class="progress-container" style="height:15px; background:var(--md-surface-low);">
+                <div class="progress-bar" style="width:${ratingProgress}%; background:var(--md-primary);"></div>
             </div>
-            <div style="text-align:center; font-size:0.9rem; color:#64748b; margin-top:5px;">
+            <div style="text-align:center; font-size:0.9rem; color:var(--md-muted); margin-top:5px;">
                 ${rating < 50000 ? `עוד ${ratingRemaining} נקודות לדרגת <strong>${nextRatingRankName}</strong>` : 'הגעת לפסגת הרייטינג!'}
             </div>
         </div>
@@ -6336,10 +6330,10 @@ async function showRatingBreakdown() {
         modal.innerHTML = `<div style="background:var(--card-bg,#fff);border-radius:1.5rem;padding:2rem;max-width:480px;width:calc(100% - 2rem);max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);" onclick="event.stopPropagation()">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
                 <h3 style="margin:0;font-size:1.2rem;font-weight:800;color:var(--text-main);">פירוט הרייטינג שלי</h3>
-                <button onclick="document.getElementById('ratingBreakdownModal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:#94a3b8;">×</button>
+                <button onclick="document.getElementById('ratingBreakdownModal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--md-muted);">×</button>
             </div>
             <div id="rating-breakdown-content" style="display:flex;flex-direction:column;gap:0.75rem;">
-                <div style="text-align:center;padding:1rem;color:#94a3b8;">טוען...</div>
+                <div style="text-align:center;padding:1rem;color:var(--md-muted);">טוען...</div>
             </div>
         </div>`;
         modal.onclick = () => { modal.style.display = 'none'; };
@@ -6375,7 +6369,7 @@ async function showRatingBreakdown() {
 
         const ratingRank = getRatingRankName(rating);
         content.innerHTML = `
-            <div style="background:linear-gradient(135deg,#ca8a04,#d97706);border-radius:1rem;padding:1rem 1.25rem;color:#fff;display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <div style="background:var(--md-primary-container);border-radius:1rem;padding:1rem 1.25rem;color:var(--md-ink);display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
                 <div><div style="font-size:0.75rem;opacity:0.85;">סה"כ רייטינג</div><div style="font-size:2rem;font-weight:900;">${rating.toLocaleString()}</div></div>
                 <div style="text-align:center;"><div style="font-size:0.7rem;opacity:0.8;">דרגה</div><div style="font-size:1rem;font-weight:700;">${ratingRank}</div></div>
             </div>
@@ -6384,21 +6378,21 @@ async function showRatingBreakdown() {
                 <div style="display:flex;align-items:center;gap:0.6rem;">
                     <span style="font-size:1.4rem;">${r.icon}</span>
                     <div><div style="font-weight:600;font-size:0.9rem;color:var(--text-main);">${r.label}</div>
-                    <div style="font-size:0.75rem;color:#94a3b8;">${r.count.toLocaleString()} ${r.unit} נקודות</div></div>
+                    <div style="font-size:0.75rem;color:var(--md-muted);">${r.count.toLocaleString()} ${r.unit} נקודות</div></div>
                 </div>
-                <span style="font-size:1.1rem;font-weight:800;color:#ca8a04;">+${r.pts.toLocaleString()}</span>
+                <span style="font-size:1.1rem;font-weight:800;color:var(--md-primary);">+${r.pts.toLocaleString()}</span>
             </div>`).join('')}
             ${(logRows && logRows.length > 0) ? `
             <details style="margin-top:0.5rem;">
-                <summary style="cursor:pointer;font-size:0.85rem;color:#94a3b8;padding:0.25rem 0;">היסטוריית פעילות אחרונה</summary>
+                <summary style="cursor:pointer;font-size:0.85rem;color:var(--md-muted);padding:0.25rem 0;">היסטוריית פעילות אחרונה</summary>
                 <div style="margin-top:0.5rem;display:flex;flex-direction:column;gap:0.4rem;max-height:180px;overflow-y:auto;">
-                    ${(logRows || []).map(l => `<div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:0.35rem 0.6rem;background:var(--border-color,#f1f5f9);border-radius:0.5rem;"><span>${l.source}</span><span style="color:#ca8a04;font-weight:700;">+${l.points}</span></div>`).join('')}
+                    ${(logRows || []).map(l => `<div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:0.35rem 0.6rem;background:var(--border-color,#f1f5f9);border-radius:0.5rem;"><span>${l.source}</span><span style="color:var(--md-primary);font-weight:700;">+${l.points}</span></div>`).join('')}
                 </div>
             </details>` : ''}
-            <button onclick="document.getElementById('ratingBreakdownModal').style.display='none'" style="margin-top:0.5rem;width:100%;padding:0.75rem;background:var(--accent,#ca8a04);color:#fff;border:none;border-radius:0.75rem;font-weight:700;cursor:pointer;">סגור</button>
+            <button onclick="document.getElementById('ratingBreakdownModal').style.display='none'" style="margin-top:0.5rem;width:100%;padding:0.75rem;background:var(--accent,#ca8a04);color:var(--md-ink);border:none;border-radius:0.75rem;font-weight:700;cursor:pointer;">סגור</button>
         `;
     } catch (e) {
-        content.innerHTML = `<p style="color:#ef4444;">שגיאה בטעינת הנתונים</p>`;
+        content.innerHTML = `<p style="color:var(--md-primary);">שגיאה בטעינת הנתונים</p>`;
     }
 }
 
@@ -6643,9 +6637,9 @@ async function showReferralModal() {
         modal.innerHTML = `<div style="background:var(--card-bg,#fff);border-radius:1.5rem;padding:2rem;max-width:460px;width:calc(100% - 2rem);box-shadow:0 20px 60px rgba(0,0,0,0.3);direction:rtl;" onclick="event.stopPropagation()">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
                 <h3 style="margin:0;font-size:1.2rem;font-weight:800;color:var(--text-main);">חבר מביא חבר</h3>
-                <button onclick="document.getElementById('referralModal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:#94a3b8;">×</button>
+                <button onclick="document.getElementById('referralModal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--md-muted);">×</button>
             </div>
-            <div id="referral-modal-content"><div style="text-align:center;color:#94a3b8;padding:1rem;">טוען...</div></div>
+            <div id="referral-modal-content"><div style="text-align:center;color:var(--md-muted);padding:1rem;">טוען...</div></div>
         </div>`;
         modal.onclick = () => { modal.style.display = 'none'; };
         document.body.appendChild(modal);
@@ -6684,33 +6678,33 @@ const { data: referrals } = await supabaseClient
         const totalEarned = count * 30;
 
         content.innerHTML = `
-            <div style="background:linear-gradient(135deg,#f59e0b20,#fef3c7);border-radius:1rem;padding:1rem 1.25rem;margin-bottom:1rem;border:1px solid #fcd34d;">
-                <div style="font-size:0.8rem;color:#92400e;font-weight:600;margin-bottom:0.25rem;">הקוד שלך</div>
-                <div style="font-size:1.4rem;font-weight:900;color:#d97706;letter-spacing:0.1em;">${code}</div>
+            <div style="background:var(--md-primary-container);border-radius:1rem;padding:1rem 1.25rem;margin-bottom:1rem;border:1px solid var(--md-outline);">
+                <div style="font-size:0.8rem;color:var(--md-primary);font-weight:600;margin-bottom:0.25rem;">הקוד שלך</div>
+                <div style="font-size:1.4rem;font-weight:900;color:var(--md-primary);letter-spacing:0.1em;">${code}</div>
             </div>
             <div style="background:var(--border-color,#f1f5f9);border-radius:1rem;padding:0.75rem 1rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
-                <span style="font-size:0.8rem;color:#64748b;word-break:break-all;flex:1;">${referralUrl}</span>
-                <button onclick="navigator.clipboard.writeText('${referralUrl}'); showToast('קישור הועתק!','success');" style="background:#f59e0b;color:#fff;border:none;border-radius:0.5rem;padding:0.4rem 0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;font-size:0.8rem;">📋 העתק</button>
+                <span style="font-size:0.8rem;color:var(--md-muted);word-break:break-all;flex:1;">${referralUrl}</span>
+                <button onclick="navigator.clipboard.writeText('${referralUrl}'); showToast('קישור הועתק!','success');" style="background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:0.5rem;padding:0.4rem 0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;font-size:0.8rem;">📋 העתק</button>
             </div>
             <div style="display:flex;gap:0.75rem;margin-bottom:1rem;">
                 <div style="flex:1;background:var(--border-color,#f1f5f9);border-radius:0.875rem;padding:0.875rem;text-align:center;">
-                    <div style="font-size:1.5rem;font-weight:900;color:#f59e0b;">${count}</div>
-                    <div style="font-size:0.75rem;color:#64748b;">חברים הצטרפו</div>
+                    <div style="font-size:1.5rem;font-weight:900;color:var(--md-primary);">${count}</div>
+                    <div style="font-size:0.75rem;color:var(--md-muted);">חברים הצטרפו</div>
                 </div>
                 <div style="flex:1;background:var(--border-color,#f1f5f9);border-radius:0.875rem;padding:0.875rem;text-align:center;">
-                    <div style="font-size:1.5rem;font-weight:900;color:#10b981;">+${totalEarned}</div>
-                    <div style="font-size:0.75rem;color:#64748b;">זוזים שהרווחת</div>
+                    <div style="font-size:1.5rem;font-weight:900;color:var(--md-primary);">+${totalEarned}</div>
+                    <div style="font-size:0.75rem;color:var(--md-muted);">זוזים שהרווחת</div>
                 </div>
             </div>
-            <div style="font-size:0.8rem;color:#64748b;line-height:1.6;background:var(--border-color,#f1f5f9);border-radius:0.75rem;padding:0.75rem 1rem;">
+            <div style="font-size:0.8rem;color:var(--md-muted);line-height:1.6;background:var(--border-color,#f1f5f9);border-radius:0.75rem;padding:0.75rem 1rem;">
                 <strong>איך זה עובד?</strong><br>
                 • החבר שמצטרף מקבל 10 זוזים<br>
                 • אתה מקבל 30 זוזים על כל חבר שמצטרף
             </div>
-            <button onclick="document.getElementById('referralModal').style.display='none'" style="margin-top:1rem;width:100%;padding:0.75rem;background:#f59e0b;color:#fff;border:none;border-radius:0.75rem;font-weight:700;cursor:pointer;">סגור</button>
+            <button onclick="document.getElementById('referralModal').style.display='none'" style="margin-top:1rem;width:100%;padding:0.75rem;background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:0.75rem;font-weight:700;cursor:pointer;">סגור</button>
         `;
     } catch(e) {
-        content.innerHTML = `<p style="color:#ef4444;">שגיאה בטעינת הנתונים</p>`;
+        content.innerHTML = `<p style="color:var(--md-primary);">שגיאה בטעינת הנתונים</p>`;
     }
 }
 
@@ -6809,7 +6803,7 @@ function showCompletions() {
     list.innerHTML = '';
 
     if (completedGoals.length === 0) {
-        list.innerHTML = '<p style="text-align:center; color:#94a3b8;">עדיין לא סיימת אף ספר. בהצלחה בהמשך!</p>';
+        list.innerHTML = `<div style="text-align:center; color:var(--md-muted);">${emptyStateArt('completions-empty')}עדיין לא סיימת אף ספר. בהצלחה בהמשך!</div>`;
     } else {
         completedGoals.sort((a, b) => new Date(b.completedDate || 0) - new Date(a.completedDate || 0));
 
@@ -6818,7 +6812,7 @@ function showCompletions() {
             item.style.cssText = 'display:flex; justify-content:space-between; padding: 8px 4px; border-bottom: 1px solid #f1f5f9;';
             item.innerHTML = `
                 <span style="font-weight:bold;">${goal.bookName}</span>
-                <span style="color:#64748b;">${toHebrewDateString(goal.completedDate)}</span>
+                <span style="color:var(--md-muted);">${toHebrewDateString(goal.completedDate)}</span>
             `;
             list.appendChild(item);
         });
@@ -6838,7 +6832,7 @@ function updateChatBadge() {
     if (!badge) {
         badge = document.createElement('span');
         badge.className = 'nav-badge';
-        badge.style.cssText = "position: absolute; top: 0; right: 0; background: #ef4444; color: white; font-size: 0.7rem; padding: 2px 5px; border-radius: 99px; min-width: 18px; text-align: center; font-weight: bold; border: 2px solid white; transform: translate(25%, -25%); z-index: 10;";
+        badge.style.cssText = "position: absolute; top: 0; right: 0; background: var(--md-primary); color: var(--md-on-primary); font-size: 0.7rem; padding: 2px 5px; border-radius: 99px; min-width: 18px; text-align: center; font-weight: bold; border: 2px solid white; transform: translate(25%, -25%); z-index: 10;";
         navItem.style.position = 'relative';
         navItem.appendChild(badge);
     }
@@ -6963,7 +6957,7 @@ function showLotteryWinner(winnerName) {
 function spawnConfetti() {
     const el = document.createElement('div');
     el.className = 'lottery-confetti';
-    const colors = ['#FFB703','#ef4444','#3b82f6','#10b981','#8b5cf6','#f59e0b','#fff'];
+    const colors = ['#385c83','#7395ba','#a9bfd8','#dce8f7','#253b53','#8eaccd','#edf2f8'];
     el.style.background = colors[Math.floor(Math.random() * colors.length)];
     el.style.left = Math.random() * 100 + 'vw';
     el.style.top = '-20px';

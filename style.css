@@ -4669,7 +4669,7 @@
 
             /* מודלים - מתאים למסך קטן */
             .modal-content,
-            [class*="modal"] > div {
+            .modal-overlay > div {
                 max-height: 90dvh;
                 overflow-y: auto;
             }
@@ -4714,7 +4714,7 @@
             }
 
             /* כפתורי הגדרות בכרטיס ספר */
-            .flex.items-center.gap-2 > button {
+            [id^="goal-card-"] .flex.items-center.gap-2 > button {
                 width: 36px !important;
                 height: 36px !important;
             }

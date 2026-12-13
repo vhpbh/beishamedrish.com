@@ -141,7 +141,7 @@ async function respondToRequest(reqId, action) {
         const seenIds = JSON.parse(localStorage.getItem('torahApp_seenChavrutaRequests') || '[]');
         const filtered = seenIds.filter(id => id !== reqId);
         localStorage.setItem('torahApp_seenChavrutaRequests', JSON.stringify(filtered));
-        document.getElementById('notif-list').innerHTML = '<p style="color:#999; text-align:center;">אין הודעות חדשות</p>';
+        document.getElementById('notif-list').innerHTML = `<div style="color:var(--md-muted);text-align:center;">${emptyStateArt('notifications-empty',true)}אין הודעות חדשות</div>`;
         document.getElementById('notif-badge').style.display = 'none';
         syncGlobalData();
     } catch (e) {
@@ -173,11 +173,11 @@ async function checkIncomingRequests() {
                         <strong>${senderName}</strong> — <em>${req.book_name}</em>
                     </div>
                     <div style="display:flex; gap:4px;">
-                        <button class="btn" style="background:#3b82f6; font-size:0.75rem; padding:4px 6px; border:none; border-radius:4px; color:white; cursor:pointer; white-space:nowrap;"
+                        <button class="btn" style="background:var(--md-primary); font-size:0.75rem; padding:4px 6px; border:none; border-radius:4px; color:var(--md-on-primary); cursor:pointer; white-space:nowrap;"
                             onclick="showUserDetails('${req.sender_id}')">פרופיל</button>
-                        <button class="btn" style="background:#16a34a; font-size:0.75rem; padding:4px 8px; border:none; border-radius:4px; color:white; cursor:pointer;"
+                        <button class="btn" style="background:var(--md-primary); font-size:0.75rem; padding:4px 8px; border:none; border-radius:4px; color:var(--md-on-primary); cursor:pointer;"
                             onclick="respondToRequest('${req.id}', 'accepted')">אשר</button>
-                        <button class="btn" style="background:#ef4444; font-size:0.75rem; padding:4px 8px; border:none; border-radius:4px; color:white; cursor:pointer;"
+                        <button class="btn" style="background:var(--md-primary); font-size:0.75rem; padding:4px 8px; border:none; border-radius:4px; color:var(--md-on-primary); cursor:pointer;"
                             onclick="respondToRequest('${req.id}', 'rejected')">דחה</button>
                     </div>
                 `;
@@ -228,7 +228,7 @@ function renderChavrutas() {
                 <div class="flex items-center gap-3 text-primary" style="color: var(--accent);">
                     <h2 class="text-3xl font-black tracking-tight text-text-main">החברותות שלי</h2>
                 </div>
-                <p class="text-text-muted text-lg" style="color: #64748b;">נהל את קשרי הלימוד והחברותות הפעילות שלך במקום אחד</p>
+                <p class="text-text-muted text-lg" style="color: var(--md-muted);">נהל את קשרי הלימוד והחברותות הפעילות שלך במקום אחד</p>
             </div>
             <button class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-xl flex items-center gap-2 transition-transform active:scale-95 shadow-lg shadow-primary/20" style="background-color: var(--accent);" onclick="openChavrutaSelector()">
                 <i class="fas fa-user-plus"></i>
@@ -241,8 +241,8 @@ function renderChavrutas() {
     chavrutaConnections.forEach(conn => { if (!uniquePartnersCheck.has(conn.partnerId)) uniquePartnersCheck.set(conn.partnerId, conn); });
     if (uniquePartnersCheck.size === 0 && pendingSentRequests.length === 0) {
         html += `
-        <div class="text-center p-10 border border-dashed rounded-xl mt-10" style="border-color: #cbd5e1;">
-            <i class="fas fa-users text-6xl text-slate-300" style="opacity: 0.5;"></i>
+        <div class="text-center p-10 border border-dashed rounded-xl mt-10" style="border-color: var(--md-outline);">
+            ${emptyStateArt('chavruta-empty')}
             <h3 class="text-xl font-bold mt-4">עדיין אין לך חברותות</h3>
             <p class="text-slate-500">חפש ספרים והצע חברותא ללומדים אחרים כדי להתחיל!</p>
         </div>
@@ -263,7 +263,7 @@ const uniquePartners = new Map();
                 <h3 class="text-xl font-bold">
                     חברותות פעילות
                 </h3>
-                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold" style="background-color: #dcfce7; color: #166534;">${uniquePartners.size} פעילות</span>
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold" style="background-color: var(--md-surface-low); color: var(--md-primary);">${uniquePartners.size} פעילות</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         `;
@@ -287,7 +287,7 @@ const uniquePartners = new Map();
 
             html += `
             <div class="bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-neutral-soft overflow-hidden flex flex-col group hover:shadow-md transition-shadow">
-                <div class="h-32 bg-primary/10 relative" style="background-color: rgba(202, 138, 4, 0.1);">
+                <div class="h-32 bg-primary/10 relative" style="background-color: var(--md-primary-container);">
                     <div class="absolute -bottom-6 right-6">
                         <div class="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-sm flex items-center justify-center text-3xl text-slate-400">
                             <i class="fas fa-user"></i>
@@ -361,7 +361,7 @@ const uniquePartners = new Map();
                     בקשות ממתינות לאישור
                 </h3>
             </div>
-            <div class="bg-neutral-soft/50 rounded-2xl p-6 border border-dashed border-text-muted/30" style="background-color: #fffbeb; border-color: #fde68a;">
+            <div class="bg-neutral-soft/50 rounded-2xl p-6 border border-dashed border-text-muted/30" style="background-color: var(--md-surface); border-color: var(--md-outline);">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         `;
 
@@ -422,7 +422,7 @@ function openChavrutaSelector() {
             </button>`;
         });
     } else {
-        html += `<div class="text-center text-gray-500 py-8">לא נמצאו לימודים פעילים.<br>הוסף ספר חדש כדי להתחיל.</div>`;
+        html += `<div class="text-center text-gray-500 py-8">${emptyStateArt('learning-empty',true)}לא נמצאו לימודים פעילים.<br>הוסף ספר חדש כדי להתחיל.</div>`;
     }
 
     html += `

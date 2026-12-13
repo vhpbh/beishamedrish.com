@@ -41,7 +41,7 @@ function openSearchDropdown() {
         ).join('');
     }
 
-    document.getElementById('generalSearchResults').innerHTML = `<div style="text-align:center; color:#94a3b8; padding-top: 50px;"><i class="fas fa-search" style="font-size: 3rem; opacity: 0.5;"></i><p>הקלד כדי להתחיל חיפוש</p></div>`;
+    document.getElementById('generalSearchResults').innerHTML = `<div style="text-align:center; color:var(--md-muted); padding-top: 50px;">${emptyStateArt('search-no-results',true)}<p>הקלד כדי להתחיל חיפוש</p></div>`;
 
     const activeScreen = document.querySelector('.screen.active')?.id;
     SEARCH_TAGS.forEach(tag => {
@@ -82,7 +82,7 @@ function clearSearch() {
     const wasOpen = dropdown.classList.contains('active');
     input.value = '';
     document.getElementById('clearSearchBtn').style.display = 'none';
-    document.getElementById('generalSearchResults').innerHTML = `<div style="text-align:center; color:#94a3b8; padding-top: 50px;"><i class="fas fa-search" style="font-size: 3rem; opacity: 0.5;"></i><p>הקלד כדי להתחיל חיפוש</p></div>`;
+    document.getElementById('generalSearchResults').innerHTML = `<div style="text-align:center; color:var(--md-muted); padding-top: 50px;">${emptyStateArt('search-no-results',true)}<p>הקלד כדי להתחיל חיפוש</p></div>`;
     if (wasOpen) input.focus();
 }
 
@@ -91,7 +91,7 @@ async function executeGeneralSearch() {
     const resultsContainer = document.getElementById('generalSearchResults');
 
     if (query.length < 2) {
-        resultsContainer.innerHTML = `<div style="text-align:center; color:#94a3b8; padding-top: 50px;"><i class="fas fa-search" style="font-size: 3rem; opacity: 0.5;"></i><p>הקלד לפחות 2 תווים לחיפוש</p></div>`;
+        resultsContainer.innerHTML = `<div style="text-align:center; color:var(--md-muted); padding-top: 50px;">${emptyStateArt('search-no-results',true)}<p>הקלד לפחות 2 תווים לחיפוש</p></div>`;
         return;
     }
 
@@ -167,7 +167,7 @@ function getSearchHTML(bookName) {
                     מחפשים לך חברותא
                     <span class="material-icons-round text-primary">auto_awesome</span>
                 </h2>
-                <p style="color:#64748b; margin-top:0.25rem; font-size:0.85rem;">עבור הספר: <strong>${bookName}</strong></p>
+                <p style="color:var(--md-muted); margin-top:0.25rem; font-size:0.85rem;">עבור הספר: <strong>${bookName}</strong></p>
             </div>
             <button class="text-slate-400 hover:text-slate-600 transition-colors" style="background:none; border:none; cursor:pointer; position: absolute; left: 0.5rem; top: 0.5rem;" onclick="closeModal()">
                 <span class="material-icons-round" style="font-size:1.5rem;">close</span>
@@ -280,7 +280,7 @@ function renderGeneralSearchResults(results, query) {
     }
 
     if (!foundResults) {
-        container.innerHTML = `<div style="text-align:center; color:#94a3b8; padding-top: 50px;"><i class="fas fa-box-open" style="font-size: 3rem; opacity: 0.5;"></i><p>לא נמצאו תוצאות עבור "${query}"</p></div>`;
+        container.innerHTML = `<div style="text-align:center; color:var(--md-muted); padding-top: 50px;">${emptyStateArt('search-no-results')}<p>לא נמצאו תוצאות עבור "${query}"</p></div>`;
     }
     if (document.getElementById('notesModal')) document.getElementById('notesModal').style.display = 'none';
 }
@@ -347,7 +347,7 @@ function searchSpecificUser() {
     );
 
     if (matches.length === 0) {
-        resultsDiv.innerHTML = '<p style="color:#666; text-align:center;">לא נמצאו משתמשים.</p>';
+        resultsDiv.innerHTML = '<p style="color:var(--md-muted); text-align:center;">לא נמצאו משתמשים.</p>';
         return;
     }
 
@@ -377,23 +377,23 @@ function renderCyclesSection(container) {
     container.className = "bg-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.04)] overflow-hidden border border-gray-100 relative";
     container.innerHTML = `
         <div class="p-3 pb-0">
-            <a class="inline-flex items-center gap-2 text-xs text-gray-500 hover:text-[#e8951a] transition-colors font-semibold group cursor-pointer" onclick="showAddSection('menu')">
+            <a class="inline-flex items-center gap-2 text-xs text-gray-500 hover:text-[var(--md-primary)] transition-colors font-semibold group cursor-pointer" onclick="showAddSection('menu')">
                 <svg class="h-4 w-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
                 חזרה לתפריט
             </a>
         </div>
         <div class="p-4 md:p-6">
             <div class="flex items-center gap-2 mb-6">
-                <div class="bg-[#e8951a]/10 p-1.5 rounded-lg">
-                    <svg class="h-5 w-5 text-[#e8951a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                <div class="bg-[var(--md-primary-container)] p-1.5 rounded-lg">
+                    <svg class="h-5 w-5 text-[var(--md-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
                 </div>
-                <h2 class="text-lg font-bold text-[#1a2333]">מחזורי לימוד קבועים</h2>
+                <h2 class="text-lg font-bold text-[var(--md-ink)]">מחזורי לימוד קבועים</h2>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="cursor-pointer bg-slate-50 hover:bg-[#e8951a]/5 border border-slate-200 hover:border-[#e8951a] rounded-xl p-4 text-center transition-all group" onclick="joinCycle('daf-yomi')"><div class="font-bold text-[#1a2333] group-hover:text-[#e8951a] transition-colors">הדף היומי</div><div class="text-xs text-slate-500">תלמוד בבלי</div></div>
-                <div class="cursor-pointer bg-slate-50 hover:bg-[#e8951a]/5 border border-slate-200 hover:border-[#e8951a] rounded-xl p-4 text-center transition-all group" onclick="joinCycle('mishnah')"><div class="font-bold text-[#1a2333] group-hover:text-[#e8951a] transition-colors">משנה יומית</div><div class="text-xs text-slate-500">2 משניות ביום</div></div>
-                <div class="cursor-pointer bg-slate-50 hover:bg-[#e8951a]/5 border border-slate-200 hover:border-[#e8951a] rounded-xl p-4 text-center transition-all group" onclick="joinCycle('rambam')"><div class="font-bold text-[#1a2333] group-hover:text-[#e8951a] transition-colors">רמב"ם יומי</div><div class="text-xs text-slate-500">פרק אחד ביום</div></div>
-                <div class="cursor-pointer bg-slate-50 hover:bg-[#e8951a]/5 border border-slate-200 hover:border-[#e8951a] rounded-xl p-4 text-center transition-all group" onclick="joinCycle('halacha')"><div class="font-bold text-[#1a2333] group-hover:text-[#e8951a] transition-colors">הלכה יומית</div><div class="text-xs text-slate-500">פסקי שולחן ערוך</div></div>
+                <div class="cursor-pointer bg-slate-50 hover:bg-[var(--md-primary-container)] border border-slate-200 hover:border-[var(--md-primary)] rounded-xl p-4 text-center transition-all group" onclick="joinCycle('daf-yomi')"><div class="font-bold text-[var(--md-ink)] group-hover:text-[var(--md-primary)] transition-colors">הדף היומי</div><div class="text-xs text-slate-500">תלמוד בבלי</div></div>
+                <div class="cursor-pointer bg-slate-50 hover:bg-[var(--md-primary-container)] border border-slate-200 hover:border-[var(--md-primary)] rounded-xl p-4 text-center transition-all group" onclick="joinCycle('mishnah')"><div class="font-bold text-[var(--md-ink)] group-hover:text-[var(--md-primary)] transition-colors">משנה יומית</div><div class="text-xs text-slate-500">2 משניות ביום</div></div>
+                <div class="cursor-pointer bg-slate-50 hover:bg-[var(--md-primary-container)] border border-slate-200 hover:border-[var(--md-primary)] rounded-xl p-4 text-center transition-all group" onclick="joinCycle('rambam')"><div class="font-bold text-[var(--md-ink)] group-hover:text-[var(--md-primary)] transition-colors">רמב"ם יומי</div><div class="text-xs text-slate-500">פרק אחד ביום</div></div>
+                <div class="cursor-pointer bg-slate-50 hover:bg-[var(--md-primary-container)] border border-slate-200 hover:border-[var(--md-primary)] rounded-xl p-4 text-center transition-all group" onclick="joinCycle('halacha')"><div class="font-bold text-[var(--md-ink)] group-hover:text-[var(--md-primary)] transition-colors">הלכה יומית</div><div class="text-xs text-slate-500">פסקי שולחן ערוך</div></div>
             </div>
         </div>
     `;
@@ -403,23 +403,23 @@ function renderQuickSection(container) {
     container.className = "bg-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.04)] overflow-hidden border border-gray-100 relative";
     container.innerHTML = `
         <div class="p-3 pb-0">
-            <a class="inline-flex items-center gap-2 text-xs text-gray-500 hover:text-[#e8951a] transition-colors font-semibold group cursor-pointer" onclick="showAddSection('menu')">
+            <a class="inline-flex items-center gap-2 text-xs text-gray-500 hover:text-[var(--md-primary)] transition-colors font-semibold group cursor-pointer" onclick="showAddSection('menu')">
                 <svg class="h-4 w-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
                 חזרה לתפריט
             </a>
         </div>
         <div class="p-4 md:p-6">
             <div class="flex items-center gap-2 mb-6">
-                <div class="bg-[#e8951a]/10 p-1.5 rounded-lg">
-                    <svg class="h-5 w-5 text-[#e8951a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                <div class="bg-[var(--md-primary-container)] p-1.5 rounded-lg">
+                    <svg class="h-5 w-5 text-[var(--md-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
                 </div>
-                <h2 class="text-lg font-bold text-[#1a2333]">הוספה מהירה</h2>
+                <h2 class="text-lg font-bold text-[var(--md-ink)]">הוספה מהירה</h2>
             </div>
             <div class="space-y-4">
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1">
-                        <label class="block text-xs font-bold text-[#1a2333]">סוג לימוד</label>
-                        <select id="quickType" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[#e8951a] focus:ring-0 text-[#1a2333]">
+                        <label class="block text-xs font-bold text-[var(--md-ink)]">סוג לימוד</label>
+                        <select id="quickType" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[var(--md-primary)] focus:ring-0 text-[var(--md-ink)]">
                             <option value="דפי גמרא">דפי גמרא</option>
                             <option value="משניות">משניות</option>
                             <option value="פרקי תנ&quot;ך">פרקי תנ"ך</option>
@@ -427,27 +427,27 @@ function renderQuickSection(container) {
                         </select>
                     </div>
                     <div class="space-y-1">
-                        <label class="block text-xs font-bold text-[#1a2333]">כמות</label>
-                        <input type="number" id="quickAmount" placeholder="כמות" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[#e8951a] focus:ring-0 text-[#1a2333]">
+                        <label class="block text-xs font-bold text-[var(--md-ink)]">כמות</label>
+                        <input type="number" id="quickAmount" placeholder="כמות" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[var(--md-primary)] focus:ring-0 text-[var(--md-ink)]">
                     </div>
                 </div>
                 <div class="space-y-1">
-                    <label class="block text-xs font-bold text-[#1a2333]">קצב לימוד</label>
-                    <select id="quickPace" onchange="toggleQuickDate()" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[#e8951a] focus:ring-0 text-[#1a2333]">
+                    <label class="block text-xs font-bold text-[var(--md-ink)]">קצב לימוד</label>
+                    <select id="quickPace" onchange="toggleQuickDate()" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[var(--md-primary)] focus:ring-0 text-[var(--md-ink)]">
                         <option value="none">קצב אישי (ללא יעד)</option>
                         <option value="date">עד תאריך מסוים</option>
                     </select>
                 </div>
                 <div id="quickDateDiv" style="display:none;" class="space-y-1">
-                    <label class="block text-xs font-bold text-[#1a2333]">תאריך סיום</label>
-                    <input type="date" id="quickDateInput" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[#e8951a] focus:ring-0 text-[#1a2333]">
+                    <label class="block text-xs font-bold text-[var(--md-ink)]">תאריך סיום</label>
+                    <input type="date" id="quickDateInput" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[var(--md-primary)] focus:ring-0 text-[var(--md-ink)]">
                 </div>
                 <div class="space-y-1">
-                    <label class="block text-xs font-bold text-[#1a2333]">הקדשה (אופציונלי)</label>
-                    <input type="text" id="quickDedication" placeholder="לרפואת / לעילוי נשמת..." class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[#e8951a] focus:ring-0 text-[#1a2333]">
+                    <label class="block text-xs font-bold text-[var(--md-ink)]">הקדשה (אופציונלי)</label>
+                    <input type="text" id="quickDedication" placeholder="לרפואת / לעילוי נשמת..." class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm focus:border-[var(--md-primary)] focus:ring-0 text-[var(--md-ink)]">
                 </div>
                 <div class="pt-2">
-                    <button class="w-full bg-[#1a2333] text-white font-bold py-2.5 rounded-xl text-base shadow-md hover:bg-slate-800 transform active:scale-[0.98] transition-all" onclick="addQuickLog()">
+                    <button class="w-full bg-[var(--md-ink)] text-white font-bold py-2.5 rounded-xl text-base shadow-md hover:bg-slate-800 transform active:scale-[0.98] transition-all" onclick="addQuickLog()">
                         <i class="fas fa-plus-circle"></i> צור לימוד
                     </button>
                 </div>

@@ -336,7 +336,7 @@ function openChat(partnerEmail, partnerName, startMinimized = false, forceFloati
             <div class="chat-header bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 p-3 flex justify-between items-center cursor-pointer" onclick="toggleChatWindow('${partnerEmail}')">
                 <!-- שם ואייקון – צד שמאל -->
                 <div class="flex items-center gap-2">
-                    ${isBook ? '<i class="fas fa-book text-amber-500"></i>' : (isSystem ? '<i class="fas fa-headset" style="color:#0ea5e9;"></i>' : (isUpdates ? '<i class="fas fa-bullhorn text-amber-500"></i>' : (isMentions ? '<i class="fas fa-at text-amber-500"></i>' : `<span class="online-dot" id="online-${partnerEmail}"></span>`)))}
+                    ${isBook ? '<i class="fas fa-book text-amber-500"></i>' : (isSystem ? '<i class="fas fa-headset" style="color:var(--md-primary);"></i>' : (isUpdates ? '<i class="fas fa-bullhorn text-amber-500"></i>' : (isMentions ? '<i class="fas fa-at text-amber-500"></i>' : `<span class="online-dot" id="online-${partnerEmail}"></span>`)))}
                     <div class="flex flex-col" style="text-align:right;">
                         <span class="font-bold text-base leading-tight text-slate-800 dark:text-white" ${!isBook && !isSystem && !isUpdates && !isMentions ? `onclick="event.stopPropagation(); showUserDetails('${partnerEmail}')" style="cursor:pointer;"` : ''}>${partnerName}</span>
                         ${isBook ? `<span class="text-[10px] ${bookOnlineCount > 0 ? 'text-emerald-500 font-bold' : 'text-slate-500'} dark:text-slate-400 font-normal">${bookOnlineCount} לומדים מחוברים</span>` : ''}
@@ -361,7 +361,7 @@ function openChat(partnerEmail, partnerName, startMinimized = false, forceFloati
             `<footer class="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
                     <div class="max-w-5xl mx-auto relative flex items-center gap-3">
                         <div id="mentions-popup-${partnerEmail}" class="mentions-popup"></div>
-                        ${!isBook && !isSystem && !isUpdates && !isMentions ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl shrink-0" onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" title="שיחות וידאו — בקרוב" style="background:#f1f5f9; color:#94a3b8; border:none; cursor:not-allowed; opacity:0.6;"><i class="fas fa-video-slash text-sm"></i></button>` : ''}
+                        ${!isBook && !isSystem && !isUpdates && !isMentions ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl shrink-0" onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" title="שיחות וידאו — בקרוב" style="background:var(--md-surface); color:var(--md-muted); border:none; cursor:not-allowed; opacity:0.6;"><i class="fas fa-video-slash text-sm"></i></button>` : ''}
                         <input type="text" id="input-${partnerEmail}" autocomplete="off" class="w-full h-12 bg-slate-100 dark:bg-slate-800 border-none rounded-xl px-5 text-sm focus:ring-2 focus:ring-blue-500/50 dark:text-white dark:placeholder-slate-500" placeholder="הקלד הודעה..."
                         oninput="handleTyping('${partnerEmail}'); handleMentionInput(event, '${partnerEmail}')"
                         onkeyup="saveChatDraft('${partnerEmail}', this.value)"
@@ -638,12 +638,12 @@ const partnersNeedingFallback = unseenPartners.filter(partnerEmail => {
     if (filter === 'other') {
         newHTML += `
             <div class="chat-list-item" onclick="renderMazalTovInMainArea()">
-                <div style="width:40px; height:40px; background:#fef3c7; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-left:10px;">
-                    <i class="fas fa-glass-cheers" style="color:#d97706;"></i>
+                <div style="width:40px; height:40px; background:var(--md-surface-low); border-radius:50%; display:flex; align-items:center; justify-content:center; margin-left:10px;">
+                    <i class="fas fa-glass-cheers" style="color:var(--md-primary);"></i>
                 </div>
                 <div style="flex:1;">
                     <div style="font-weight:bold;">לוח סיומים (מזל טוב)</div>
-                    <div style="font-size:0.85rem; color:#64748b;">חגיגות סיומי מסכת בקהילה</div>
+                    <div style="font-size:0.85rem; color:var(--md-muted);">חגיגות סיומי מסכת בקהילה</div>
                 </div>
             </div>
         `;
@@ -674,9 +674,9 @@ const partnersNeedingFallback = unseenPartners.filter(partnerEmail => {
         } else if (filter === 'public') {
             emptyMsg += '<br><span style="font-size:0.9em; display:block; margin-top:8px;">יש להתחיל ללמוד ספר כדי להצטרף לשיח.</span>';
         } else if (filter === 'archive') {
-            emptyMsg = '<i class="fas fa-archive" style="font-size:2rem; opacity:0.3; display:block; margin-bottom:8px;"></i>אין חברותות קודמות.<br><span style="font-size:0.85em; display:block; margin-top:6px;">שיחות עם חברותות שהסתיימו יופיעו כאן.</span>';
+            emptyMsg = 'אין חברותות קודמות.<br><span style="font-size:0.85em; display:block; margin-top:6px;">שיחות עם חברותות שהסתיימו יופיעו כאן.</span>';
         }
-        newHTML = `<div class="text-center p-5 text-slate-400">${emptyMsg}</div>`;
+        newHTML = `<div class="text-center p-5 text-slate-400">${emptyStateArt(filter === 'archive' ? 'archive-empty' : 'chat-list-empty',true)}${emptyMsg}</div>`;
     } else {
         chats.forEach(chat => {
             const user = globalUsersData.find(u => u.email && chat.email && u.email.toLowerCase() === chat.email.toLowerCase());
@@ -700,14 +700,14 @@ const partnersNeedingFallback = unseenPartners.filter(partnerEmail => {
             let iconExtraStyle = '';
             let avatarInitialBadge = '';
             if (chat.email.startsWith('book:')) iconHtml = '<i class="fas fa-book"></i>';
-            else if (chat.email === 'admin@system') iconHtml = '<i class="fas fa-headset" style="color:#0ea5e9;"></i>';
+            else if (chat.email === 'admin@system') iconHtml = '<i class="fas fa-headset" style="color:var(--md-primary);"></i>';
             else if (chat.email === 'updates@system') iconHtml = '<i class="fas fa-bullhorn text-amber-500"></i>';
             else if (chat.email === 'mentions@system') iconHtml = '<i class="fas fa-at text-amber-500"></i>';
             else if (chat.email.includes('@system')) iconHtml = '<i class="fas fa-robot"></i>';
             else if (user?.avatar_url) {
                 const bg = user.background_url ? `background-image:url('${user.background_url}');background-size:cover;background-position:center;` : '';
                 iconHtml = `<img src="${user.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display='none'">`;
-                avatarInitialBadge = `<span style="position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;background:var(--card-bg,#fff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:var(--text-main,#1e293b);box-shadow:0 1px 3px rgba(0,0,0,.25);border:1px solid rgba(0,0,0,.06);z-index:3;">${initial}</span>`;
+                avatarInitialBadge = `<span style="position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;background:var(--card-bg,#fff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:var(--text-main,#1e293b);box-shadow:0 1px 3px rgba(0,0,0,.25);border:1px solid var(--md-outline);z-index:3;">${initial}</span>`;
                 if (bg) iconExtraStyle = bg;
             } else if (user?.background_url) {
                 iconHtml = `<span style="font-weight:700;position:relative;z-index:1;">${initial}</span>`;
@@ -813,11 +813,11 @@ async function loadChatIntoMainArea(email, name, el) {
     const statusText = isArchived ? 'שיחה בארכיון' : (isPartnerBanned ? 'משתמש חסום' : (isOnline ? 'מחובר כעת' : 'לא מחובר'));
     const finalStatusText = isBook ? `${bookOnlineCount} לומדים מחוברים` : (isUpdates ? 'ערוץ עדכונים' : (isMentions ? 'מערכת התראות' : statusText));
 
-    let statusColorClass = isArchived ? 'text-slate-400' : (isPartnerBanned ? 'text-red-500' : (isOnline ? 'text-emerald-500' : 'text-red-500'));
+    let statusColorClass = isArchived ? 'text-slate-400' : (isPartnerBanned ? 'text-red-500' : (isOnline ? 'text-primary' : 'text-slate-500'));
     if (isBook && bookOnlineCount > 0) {
-        statusColorClass = 'text-emerald-500';
+        statusColorClass = 'text-primary';
     }
-    const statusDotBgClass = isOnline ? 'bg-emerald-400' : 'bg-red-500';
+    const statusDotBgClass = isOnline ? 'bg-[var(--md-primary)]' : 'bg-slate-400';
     const avatarInitial = name.charAt(0);
 
     const chatHtml = `
@@ -829,7 +829,7 @@ async function loadChatIntoMainArea(email, name, el) {
             <!-- שם ואייקון – צד ימין (ראשון ב-RTL) -->
             <div class="flex items-center gap-3">
                 <div class="relative">
-                    <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white">${isBook ? '<i class="fas fa-book"></i>' : (isAdmin ? '<i class="fas fa-headset text-xl leading-none" style="color:#0ea5e9;"></i>' : (isUpdates ? '<i class="fas fa-bullhorn text-amber-500"></i>' : (isMentions ? '<i class="fas fa-at text-amber-500"></i>' : avatarInitial)))}</div>
+                    <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white">${isBook ? '<i class="fas fa-book"></i>' : (isAdmin ? '<i class="fas fa-headset text-xl leading-none" style="color:var(--md-primary);"></i>' : (isUpdates ? '<i class="fas fa-bullhorn text-amber-500"></i>' : (isMentions ? '<i class="fas fa-at text-amber-500"></i>' : avatarInitial)))}</div>
                     ${!isBook && !isUpdates && !isMentions && !isArchived && !isPartnerBanned ? `<span class="absolute bottom-0 left-0 w-3 h-3 rounded-full ${statusDotBgClass} border-2 border-white dark:border-slate-900"></span>` : ''}
                 </div>
                 <div class="flex flex-col">
@@ -859,7 +859,7 @@ async function loadChatIntoMainArea(email, name, el) {
                 <div id="reply-preview-${email}" class="reply-preview"></div>
                 <div class="max-w-5xl mx-auto relative flex items-center gap-3">
                     <div id="mentions-popup-${email}" class="mentions-popup"></div>
-                    ${!isBook && !isSystem && !isArchived ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl shrink-0" onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" title="שיחות וידאו — בקרוב" style="background:#f1f5f9; color:#94a3b8; border:none; cursor:not-allowed; opacity:0.6;"><i class="fas fa-video-slash text-sm"></i></button>` : ''}
+                    ${!isBook && !isSystem && !isArchived ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl shrink-0" onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" title="שיחות וידאו — בקרוב" style="background:var(--md-surface); color:var(--md-muted); border:none; cursor:not-allowed; opacity:0.6;"><i class="fas fa-video-slash text-sm"></i></button>` : ''}
                     ${hasPermission('announce') && isBook ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-amber-500 text-white hover:bg-amber-600 transition-colors shrink-0" onclick="sendSystemAnnouncement('${email}')" title="שלח הודעת מערכת"><i class="fas fa-bullhorn text-sm"></i></button>` : ''}
                     <input type="text" id="input-${email}" autocomplete="off" class="w-full h-12 bg-slate-100 dark:bg-slate-800 border-none rounded-xl px-5 text-sm focus:ring-2 focus:ring-blue-500/50 dark:text-white dark:placeholder-slate-500" placeholder="הקלד הודעה..."
                         oninput="handleTyping('${email}'); handleMentionInput(event, '${email}')"
@@ -876,7 +876,7 @@ async function loadChatIntoMainArea(email, name, el) {
 
     if (isChatHidden) {
         const msgsEl = document.getElementById(`msgs-${email}`);
-        if (msgsEl) msgsEl.innerHTML = '<div style="text-align:center;padding:40px;color:#94a3b8;"><i class="fas fa-eye-slash" style="font-size:2rem;margin-bottom:8px;display:block;"></i>הניהול הסתיר את הודעות הצ\'אט הזה.</div>';
+        if (msgsEl) msgsEl.innerHTML = '<div style="text-align:center;padding:40px;color:var(--md-muted);"><i class="fas fa-eye-slash" style="font-size:2rem;margin-bottom:8px;display:block;"></i>הניהול הסתיר את הודעות הצ\'אט הזה.</div>';
     } else {
         loadChatHistory(email);
     }
@@ -888,7 +888,7 @@ function closeMainChat() {
     const screenEl = document.getElementById('screen-chats');
     const isMobile = window.innerWidth <= 768;
     if (screenEl) screenEl.classList.remove('mobile-chat-open');
-    const placeholder = `<div style="margin: auto; color: #94a3b8; text-align: center;"><i class="fas fa-comments" style="font-size: 3rem; opacity: 0.3;"></i><p>בחר צ'אט מהרשימה</p></div>`;
+    const placeholder = `<div style="margin: auto; color: var(--md-muted); text-align: center;"><i class="fas fa-comments" style="font-size: 3rem; opacity: 0.3;"></i><p>בחר צ'אט מהרשימה</p></div>`;
     if (isMobile) {
         setTimeout(() => { document.getElementById('chat-main-area').innerHTML = placeholder; }, 310);
     } else {
@@ -1048,6 +1048,8 @@ if (isBook && data.length > 0) {
                 emptyDiv.innerHTML = `<i class="far fa-comment-dots text-3xl"></i><span class="text-sm">אין הודעות עדיין. היה הראשון לכתוב!</span>`;
             }
             container.appendChild(emptyDiv);
+            emptyDiv.querySelector('i')?.remove();
+            emptyDiv.insertAdjacentHTML('afterbegin', emptyStateArt('chat-messages-empty'));
         }
 
         data.forEach(msg => {
@@ -1109,7 +1111,7 @@ if (isBook && data.length > 0) {
                     if (btnIcon && btnIcon.parentElement) {
                         const btn = btnIcon.parentElement;
                         btn.classList.add('active');
-                        btn.style.color = r.reaction_type === 'like' ? '#22c55e' : '#ef4444';
+                        btn.style.color = r.reaction_type === 'like' ? 'var(--md-primary)' : 'var(--md-primary)';
                         btn.dataset.reaction = r.reaction_type;
                     }
                 });
@@ -1123,7 +1125,7 @@ if (isBook && data.length > 0) {
                 if (target) {
                     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     target.style.transition = 'background 0.4s';
-                    target.style.background = '#fef3c7';
+                    target.style.background = 'var(--md-surface-low)';
                     setTimeout(() => { target.style.background = ''; }, 2000);
                     return;
                 }
@@ -1309,7 +1311,7 @@ async function sendMessage(partnerEmail) {
     if (activeReply && activeReply.chatId === partnerEmail) {
         
         const safeText = (activeReply.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const quoteHtml = `<div class="chat-quote" style="border-right:3px solid #94a3b8; padding:4px 8px; margin-bottom:6px; font-size:0.8rem; color:#64748b; border-radius:2px;"><strong>${activeReply.sender}:</strong> ${safeText}</div>`;
+        const quoteHtml = `<div class="chat-quote" style="border-right:3px solid #94a3b8; padding:4px 8px; margin-bottom:6px; font-size:0.8rem; color:var(--md-muted); border-radius:2px;"><strong>${activeReply.sender}:</strong> ${safeText}</div>`;
         finalMsg = quoteHtml + finalMsg;
         isHtml = true;
     }
@@ -1392,7 +1394,7 @@ const isDeletedMsg = typeof text === 'string' && text.startsWith('__DELETED__:')
             avatar.innerHTML = `<div class="${subClass}" title="${subTitle}" style="width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;${bgStyle}"><img src="${senderAvatarUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'"></div>`;
         } else if (senderBgUrl) {
             const initial2 = senderUser ? (senderUser.name || senderUser.display_name || '?').charAt(0) : '?';
-            avatar.innerHTML = `<div class="${subClass}" title="${subTitle}" style="width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:#fff;background-image:url('${senderBgUrl}');background-size:cover;background-position:center;">${initial2}</div>`;
+            avatar.innerHTML = `<div class="${subClass}" title="${subTitle}" style="width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:var(--md-ink);background-image:url('${senderBgUrl}');background-size:cover;background-position:center;">${initial2}</div>`;
         } else {
             const avatarColor = type === 'me' ? '#ca8a04' : '#f59e0b';
             avatar.innerHTML = `<i class="fas fa-user-circle ${subClass}" style="font-size:28px;color:${avatarColor};border-radius:50%;" title="${subTitle}"></i>`;
@@ -1468,13 +1470,13 @@ if (isDeletedMsg) {
         const targetName = targetPartnerUser ? targetPartnerUser.name : targetPartnerEmail.split('@')[0];
         const joinUrl = `video-study.html?room=${encodeURIComponent(videoRoomId)}&book=${encodeURIComponent(videoBook)}&partner=${encodeURIComponent(isSentByMe ? (globalUsersData.find(u=>u.email===partnerEmail)?.name||partnerEmail) : (currentUser?.name||currentUser?.email||''))}&mode=chavruta`;
         div.innerHTML = `
-            <div style="background:linear-gradient(135deg,#0ea5e9,#0369a1);color:white;padding:12px 16px;border-radius:12px;display:flex;flex-direction:column;gap:8px;min-width:200px;">
+            <div style="background:var(--md-primary-container);color:var(--md-ink);padding:12px 16px;border-radius:12px;display:flex;flex-direction:column;gap:8px;min-width:200px;">
                 <div style="font-size:1rem;font-weight:800;display:flex;align-items:center;gap:8px;">
                     <i class="fas fa-video"></i> הזמנה לשיחת וידאו
                 </div>
                 <div style="font-size:0.82rem;opacity:0.85;">${isSentByMe ? 'שלחת הזמנה לשיחת וידאו' : 'הוזמנת לשיחת וידאו'}</div>
                 ${videoBook && videoBook !== 'לימוד חברותא' ? `<div style="font-size:0.78rem;opacity:0.75;"><i class="fas fa-book-open" style="margin-left:4px;"></i>${videoBook}</div>` : ''}
-                <button onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" style="background:rgba(255,255,255,0.4);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:800;cursor:not-allowed;font-family:Assistant,sans-serif;font-size:0.87rem;display:flex;align-items:center;gap:6px;justify-content:center;opacity:0.7;">
+                <button onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" style="background:rgba(255,255,255,0.4);color:var(--md-ink);border:none;padding:8px 16px;border-radius:8px;font-weight:800;cursor:not-allowed;font-family:Assistant,sans-serif;font-size:0.87rem;display:flex;align-items:center;gap:6px;justify-content:center;opacity:0.7;">
                     <i class="fas fa-video-slash"></i> אינו זמין כרגע
                 </button>
             </div>
@@ -1556,11 +1558,11 @@ const actionsBar = document.createElement('div');
                     <button class="reaction-btn" ${likeDisabled} onclick="event.stopPropagation(); toggleReaction('${id}', 'dislike', this)" style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:var(--text-main);opacity:${isMe ? '0.5' : '1'};" ${isMe ? 'disabled' : ''}><i class="fas fa-thumbs-down" style="font-size:0.8rem;"></i></button>
                     <span style="width:1px;height:14px;background:var(--border-color);display:inline-block;margin:0 2px;"></span>
                 ` : ''}
-                <button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:#94a3b8;" onclick="event.stopPropagation(); replyToMessage('${partnerEmail}', '${safeSenderName}', '${fullTextSafe}', '${id}')" title="ציטוט"><span class="material-icons-round" style="font-size:0.9rem;">reply</span></button>
-                ${isMe ? `<button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:#94a3b8;" onclick="event.stopPropagation(); editMessage('${id}')" title="ערוך"><span class="material-icons-round" style="font-size:0.9rem;">edit</span></button>` : ''}
-                ${isBook ? `<button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:#94a3b8;" onclick="event.stopPropagation(); openThread('${id}', '${fullTextSafe}', '${partnerEmail}')" title="שרשור"><span class="material-icons-round" style="font-size:0.9rem;">forum</span></button>` : ''}
-                ${!isMe ? `<button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:#ef4444;" onclick="event.stopPropagation(); openReportModal('${senderEmail}', '${isBook ? 'public' : 'private'}')" title="דיווח"><span class="material-icons-round" style="font-size:0.9rem;">flag</span></button>` : ''}
-                ${isMe && !isDeletedMsg ? `<button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:#ef4444;" onclick="event.stopPropagation(); deleteMessage('${id}', document.getElementById('msg-${id}'))" title="מחק"><span class="material-icons-round" style="font-size:0.9rem;">delete</span></button>` : ''}
+                <button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:var(--md-muted);" onclick="event.stopPropagation(); replyToMessage('${partnerEmail}', '${safeSenderName}', '${fullTextSafe}', '${id}')" title="ציטוט"><span class="material-icons-round" style="font-size:0.9rem;">reply</span></button>
+                ${isMe ? `<button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:var(--md-muted);" onclick="event.stopPropagation(); editMessage('${id}')" title="ערוך"><span class="material-icons-round" style="font-size:0.9rem;">edit</span></button>` : ''}
+                ${isBook ? `<button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:var(--md-muted);" onclick="event.stopPropagation(); openThread('${id}', '${fullTextSafe}', '${partnerEmail}')" title="שרשור"><span class="material-icons-round" style="font-size:0.9rem;">forum</span></button>` : ''}
+                ${!isMe ? `<button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:var(--md-primary);" onclick="event.stopPropagation(); openReportModal('${senderEmail}', '${isBook ? 'public' : 'private'}')" title="דיווח"><span class="material-icons-round" style="font-size:0.9rem;">flag</span></button>` : ''}
+                ${isMe && !isDeletedMsg ? `<button style="display:inline-flex;align-items:center;padding:3px 5px;background:none;border:none;cursor:pointer;color:var(--md-primary);" onclick="event.stopPropagation(); deleteMessage('${id}', document.getElementById('msg-${id}'))" title="מחק"><span class="material-icons-round" style="font-size:0.9rem;">delete</span></button>` : ''}
             </div>
         `;
 
@@ -1865,7 +1867,7 @@ if (type === 'dislike' && !isActive && otherBtn.classList.contains('active')) {
             }, { onConflict: 'message_id,user_id' });
 
             btn.classList.add('active');
-            btn.style.color = type === 'like' ? '#22c55e' : '#ef4444';
+            btn.style.color = type === 'like' ? 'var(--md-primary)' : 'var(--md-primary)';
             btn.dataset.reaction = type;
 
             if (otherBtn.classList.contains('active')) {
@@ -2198,7 +2200,7 @@ function scrollToMsgWithRetry(msgId, attempts) {
     if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el.style.transition = 'background 0.4s';
-        el.style.background = '#fef3c7';
+        el.style.background = 'var(--md-surface-low)';
         setTimeout(() => { el.style.background = ''; }, 2000);
     } else if (attempts > 0) {
         setTimeout(() => scrollToMsgWithRetry(msgId, attempts - 1), 300);
@@ -2213,16 +2215,16 @@ function sendMentionNotification(mentionedEmail, chatId, msgId = null) {
     let jumpBtn;
     if (isBook) {
         jumpBtn = msgId
-            ? `<button class="mention-jump-btn" style="display:inline-block; margin-right:8px; padding:3px 10px; background:#f59e0b; color:#fff; border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="event.stopPropagation(); window._pendingScrollMsgId='${msgId}'; openBookChat('${safeBookName}');">עבור לאזכור</button>`
-            : `<button class="mention-jump-btn" style="display:inline-block; margin-right:8px; padding:3px 10px; background:#f59e0b; color:#fff; border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="event.stopPropagation(); openBookChat('${safeBookName}')">פתח צ'אט</button>`;
+            ? `<button class="mention-jump-btn" style="display:inline-block; margin-right:8px; padding:3px 10px; background:var(--md-primary); color:var(--md-on-primary); border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="event.stopPropagation(); window._pendingScrollMsgId='${msgId}'; openBookChat('${safeBookName}');">עבור לאזכור</button>`
+            : `<button class="mention-jump-btn" style="display:inline-block; margin-right:8px; padding:3px 10px; background:var(--md-primary); color:var(--md-on-primary); border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="event.stopPropagation(); openBookChat('${safeBookName}')">פתח צ'אט</button>`;
     } else {
         const safeEmail = chatId.replace(/'/g, "\\'");
         jumpBtn = msgId
-            ? `<button class="mention-jump-btn" style="display:inline-block; margin-right:8px; padding:3px 10px; background:#f59e0b; color:#fff; border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="event.stopPropagation(); window._pendingScrollMsgId='${msgId}'; openChat('${safeEmail}');">עבור לאזכור</button>`
-            : `<button class="mention-jump-btn" style="display:inline-block; margin-right:8px; padding:3px 10px; background:#f59e0b; color:#fff; border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="event.stopPropagation(); openChat('${safeEmail}')">פתח צ'אט</button>`;
+            ? `<button class="mention-jump-btn" style="display:inline-block; margin-right:8px; padding:3px 10px; background:var(--md-primary); color:var(--md-on-primary); border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="event.stopPropagation(); window._pendingScrollMsgId='${msgId}'; openChat('${safeEmail}');">עבור לאזכור</button>`
+            : `<button class="mention-jump-btn" style="display:inline-block; margin-right:8px; padding:3px 10px; background:var(--md-primary); color:var(--md-on-primary); border-radius:6px; font-size:0.78rem; cursor:pointer; border:none;" onclick="event.stopPropagation(); openChat('${safeEmail}')">פתח צ'אט</button>`;
     }
 
-    const contextLabel = isBook ? `בצ'אט של הספר <strong style="color:#f59e0b;">${bookName}</strong>` : `בצ'אט פרטי`;
+    const contextLabel = isBook ? `בצ'אט של הספר <strong style="color:var(--md-primary);">${bookName}</strong>` : `בצ'אט פרטי`;
     const notificationMessage = `<span class="mention" data-user-email="${currentUser.email}">${currentUser.displayName || currentUser.email}</span> תייג אותך ${contextLabel}. ${jumpBtn}`;
 
 supabaseClient.rpc('send_message', {

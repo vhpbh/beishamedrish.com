@@ -18,7 +18,7 @@
 
         body {
             font-family: 'Assistant', sans-serif;
-            background-color: #f1f5f9;
+            background-color: var(--md-surface-low);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -65,13 +65,13 @@
 
         .card-header p {
             font-size: 0.9rem;
-            color: #64748b;
+            color: var(--md-muted);
             line-height: 1.5;
         }
 
         .divider {
             height: 1px;
-            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+            background: linear-gradient(90deg, transparent, var(--md-outline), transparent);
             margin: 1.5rem 0;
         }
 
@@ -83,7 +83,7 @@
             display: block;
             font-size: 0.82rem;
             font-weight: 700;
-            color: #334155;
+            color: var(--md-ink);
             margin-bottom: 0.4rem;
             letter-spacing: 0.01em;
         }
@@ -91,19 +91,19 @@
         .form-group input {
             width: 100%;
             padding: 0.75rem 1rem;
-            border: 1.5px solid #e2e8f0;
+            border: 1.5px solid var(--md-outline);
             border-radius: 0.75rem;
             font-family: 'Assistant', sans-serif;
             font-size: 0.95rem;
             color: #0f172a;
-            background: #f8fafc;
+            background: var(--md-surface);
             transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
             outline: none;
             direction: rtl;
         }
 
         .form-group input:focus {
-            border-color: #ca8a04;
+            border-color: var(--md-primary);
             background: #fff;
             box-shadow: 0 0 0 3px rgba(202,138,4,0.12);
         }
@@ -122,7 +122,7 @@
             width: 100%;
             padding: 0.9rem 1rem;
             margin-top: 0.5rem;
-            background: linear-gradient(135deg, #ca8a04 0%, #d97706 100%);
+            background: linear-gradient(135deg, var(--md-primary) 0%, var(--md-primary) 100%);
             color: #fff;
             font-family: 'Assistant', sans-serif;
             font-size: 1rem;
@@ -190,7 +190,7 @@
             margin-bottom: 0.75rem;
             font-size: 1.1rem;
             font-weight: 700;
-            color: #1e293b;
+            color: var(--md-ink);
         }
         #cAlertMsg {
             margin-bottom: 1.5rem;
@@ -198,7 +198,7 @@
             line-height: 1.6;
         }
         #cAlertBtn {
-            background: #ca8a04;
+            background: var(--md-primary);
             color: #fff;
             border: none;
             border-radius: 0.75rem;
@@ -215,9 +215,12 @@
             .grid-2 { grid-template-columns: 1fr; }
         }
     </style>
+<link rel="stylesheet" href="material3.css?v=landing-blue-2">
+<script src="material3.js" defer></script>
+<script src="interface-polish.js" defer></script>
 </head>
 
-<body>
+<body data-page="complete-profile">
     <div class="card">
         <div class="card-header">
             <img src="logo-remove.png" alt="בית המדרש">

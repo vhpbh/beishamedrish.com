@@ -14,7 +14,7 @@ function setupInterfaceChanges() {
                 <div class="card">
                     <h2><i class="fas fa-bullhorn" style="color:var(--accent);"></i> לוח מודעות</h2>
                     <div id="ads-container">
-                        <p style="text-align:center; color:#94a3b8;">טוען פרסומות...</p>
+                        <p style="text-align:center; color:var(--md-muted);">טוען פרסומות...</p>
                     </div>
                 </div>
             </div>

@@ -124,9 +124,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (sessionMode === 'stealth') {
         document.getElementById('vsModeBadge').style.display = 'flex';
         document.getElementById('vsModeText').innerHTML = '<i class="fas fa-eye"></i> מצב מנהל';
-        document.getElementById('vsModeBadge').style.background = 'rgba(139,92,246,0.25)';
-        document.getElementById('vsModeBadge').style.borderColor = 'rgba(139,92,246,0.4)';
-        document.getElementById('vsModeBadge').firstElementChild.style.background = '#8b5cf6';
+        document.getElementById('vsModeBadge').style.background = 'var(--md-primary-container)';
+        document.getElementById('vsModeBadge').style.borderColor = 'var(--md-primary-container)';
+        document.getElementById('vsModeBadge').firstElementChild.style.background = 'var(--md-primary)';
     }
     // עדכן טקסט "ממתין" לפי מצב
     const waitingSub = document.getElementById('waitingSub');
@@ -429,7 +429,7 @@ function createPC(peerId) {
         if (['failed', 'closed'].includes(pc.connectionState)) {
             removeRemoteVideo(peerId);
             closePeer(peerId);
-            vsToast('<i class="fas fa-circle-xmark" style="color:#ef4444;"></i> ' + (peerNames[peerId] || 'משתתף') + ' התנתק');
+            vsToast('<i class="fas fa-circle-xmark" style="color:var(--md-primary);"></i> ' + (peerNames[peerId] || 'משתתף') + ' התנתק');
         }
     };
 
@@ -515,7 +515,7 @@ function addRemoteVideo(peerId, stream) {
     const unmuteBtn = document.createElement('button');
     unmuteBtn.id = 'unmute_' + peerId;
     unmuteBtn.title = 'הפעל שמע';
-    unmuteBtn.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(239,68,68,0.92);color:#fff;border:none;border-radius:12px;padding:10px 20px;font-size:0.9rem;font-weight:700;cursor:pointer;z-index:10;font-family:inherit;box-shadow:0 4px 16px rgba(0,0,0,0.5);';
+    unmuteBtn.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:12px;padding:10px 20px;font-size:0.9rem;font-weight:700;cursor:pointer;z-index:10;font-family:inherit;box-shadow:0 4px 16px rgba(0,0,0,0.5);';
     unmuteBtn.innerHTML = '<i class="fas fa-volume-mute" style="margin-left:6px;"></i> לחץ להפעלת שמע';
     unmuteBtn.onclick = () => {
         video.muted = false;
@@ -659,8 +659,8 @@ function _stopScreenShare() {
 function toggleHand() {
     isHandRaised = !isHandRaised;
     const btn = document.getElementById('btnHand');
-    btn.style.background = isHandRaised ? '#f59e0b' : '';
-    vsToast(isHandRaised ? '<i class="fas fa-hand" style="color:#f59e0b;"></i> הרמת יד' : '<i class="fas fa-hand"></i> הורדת יד');
+    btn.style.background = isHandRaised ? 'var(--md-primary)' : '';
+    vsToast(isHandRaised ? '<i class="fas fa-hand" style="color:var(--md-primary);"></i> הרמת יד' : '<i class="fas fa-hand"></i> הורדת יד');
 
     if (sessionMode === 'shiur_viewer') {
         if (isHandRaised) {
@@ -682,7 +682,7 @@ function toggleFullscreen() {
 function copyRoomLink() {
     const url = `${window.location.origin}/video-study.html?room=${roomId}&book=${encodeURIComponent(bookName)}&mode=chavruta`;
     if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => vsToast('<i class="fas fa-check" style="color:#22c55e;"></i> הקישור הועתק!')).catch(() => fallbackCopy(url));
+        navigator.clipboard.writeText(url).then(() => vsToast('<i class="fas fa-check" style="color:var(--md-primary);"></i> הקישור הועתק!')).catch(() => fallbackCopy(url));
     } else fallbackCopy(url);
 }
 
@@ -694,7 +694,7 @@ function fallbackCopy(text) {
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
-    vsToast('<i class="fas fa-check" style="color:#22c55e;"></i> הקישור הועתק!');
+    vsToast('<i class="fas fa-check" style="color:var(--md-primary);"></i> הקישור הועתק!');
 }
 
 async function endSession() {
@@ -792,7 +792,7 @@ function startTimer() {
                 const { data: cur } = await vsSupabase.from('profiles_public').select('reward_points').eq('id', vsUserId).maybeSingle();
                 const newPts = Math.max(0, (cur?.reward_points || 0) + 5);
                 await vsSupabase.from('profiles_public').update({ reward_points: newPts }).eq('id', vsUserId);
-                vsToast('<i class="fas fa-coins" style="color:#fbbf24;"></i> קיבלת 5 זוזים על 20 דקות לימוד בחברותא! 🎉');
+                vsToast('<i class="fas fa-coins" style="color:var(--md-primary);"></i> קיבלת 5 זוזים על 20 דקות לימוד בחברותא! 🎉');
             } catch(e) { console.warn('reward 20min failed:', e); }
         }
     }, 1000);
@@ -840,7 +840,7 @@ function populateSefariaBooks() {
             opt.disabled = true;
             opt.textContent = b.label;
             opt.style.fontWeight = '800';
-            opt.style.color = '#94a3b8';
+            opt.style.color = 'var(--md-muted)';
         } else {
             opt.value = b.value;
             opt.textContent = b.label;
@@ -1050,7 +1050,7 @@ function showWbTextInput(x, y) {
 
     input.style.left     = screenX + 'px';
     input.style.top      = screenY + 'px';
-    input.style.color    = wbColor;
+    input.style.color = wbColor;
     input.style.fontSize = (14 + wbSize * 2) + 'px';
     input.style.display  = 'block';
     input.innerHTML      = '';
@@ -1246,7 +1246,7 @@ function appendChatMessage(msg, isMine) {
         const s = document.createElement('div');
         s.className = 'vs-msg-sender';
         s.textContent = msg.sender;
-        s.style.cssText = 'font-size:0.68rem;font-weight:800;color:#ca8a04;margin-bottom:2px;';
+        s.style.cssText = 'font-size:0.68rem;font-weight:800;color:var(--md-primary);margin-bottom:2px;';
         div.appendChild(s);
     }
     const t = document.createElement('div');
@@ -1302,7 +1302,7 @@ function initShiurChannel() {
             if (sessionMode === 'shiur_viewer' && payload.userId === myViewerId) {
                 isMicGranted = true;
                 setViewerMicLock(false);
-                vsToast('<i class="fas fa-microphone" style="color:#22c55e;"></i> המשדר פתח לך מיקרופון');
+                vsToast('<i class="fas fa-microphone" style="color:var(--md-primary);"></i> המשדר פתח לך מיקרופון');
                 isHandRaised = false;
                 document.getElementById('btnHand').style.background = '';
             }
@@ -1312,7 +1312,7 @@ function initShiurChannel() {
             if (sessionMode === 'shiur_viewer' && payload.userId === myViewerId) {
                 isMicGranted = false;
                 setViewerMicLock(true);
-                vsToast('<i class="fas fa-microphone-slash" style="color:#ef4444;"></i> המשדר ביטל את הרשאת המיקרופון');
+                vsToast('<i class="fas fa-microphone-slash" style="color:var(--md-primary);"></i> המשדר ביטל את הרשאת המיקרופון');
             }
         });
 
@@ -1440,12 +1440,12 @@ function renderHandRaisesList() {
     if (!list) return;
     const keys = Object.keys(raisedHands);
     if (keys.length === 0) {
-        list.innerHTML = '<p style="color:#94a3b8;font-size:0.8rem;text-align:center;padding:8px;">אין ידיים מורמות</p>';
+        list.innerHTML = '<p style="color:var(--md-muted);font-size:0.8rem;text-align:center;padding:8px;">אין ידיים מורמות</p>';
         return;
     }
     list.innerHTML = keys.map(uid => `
         <div class="manage-viewer-row">
-            <span><i class="fas fa-hand-paper" style="color:#f59e0b;margin-left:6px;"></i>${raisedHands[uid]}</span>
+            <span><i class="fas fa-hand-paper" style="color:var(--md-primary);margin-left:6px;"></i>${raisedHands[uid]}</span>
             <div style="display:flex;gap:4px;">
                 <button class="manage-btn-sm manage-btn-green" onclick="grantMic('${uid}')"><i class="fas fa-microphone"></i> פתח מיק</button>
                 <button class="manage-btn-sm manage-btn-red" onclick="lowerHand('${uid}')"><i class="fas fa-hand-paper"></i> הורד</button>
@@ -1460,10 +1460,10 @@ function renderViewersList() {
     if (!list) return;
     const keys = Object.keys(connectedViewers);
     list.innerHTML = keys.length === 0
-        ? '<p style="color:#94a3b8;font-size:0.8rem;text-align:center;padding:8px;">אין צופים מחוברים</p>'
+        ? '<p style="color:var(--md-muted);font-size:0.8rem;text-align:center;padding:8px;">אין צופים מחוברים</p>'
         : keys.map(uid => `
             <div class="manage-viewer-row">
-                <span><i class="fas fa-user" style="margin-left:6px;color:#64748b;"></i>${connectedViewers[uid]}</span>
+                <span><i class="fas fa-user" style="margin-left:6px;color:var(--md-muted);"></i>${connectedViewers[uid]}</span>
                 <button class="manage-btn-sm manage-btn-blue" onclick="grantMic('${uid}')">מיק</button>
             </div>`).join('');
 }
@@ -1479,7 +1479,7 @@ function grantMic(userId) {
     broadcastShiurCtrl('mic_grant', { userId });
     delete raisedHands[userId];
     renderHandRaisesList();
-    vsToast('<i class="fas fa-microphone" style="color:#22c55e;"></i> פתחת מיקרופון ל-' + (connectedViewers[userId] || userId));
+    vsToast('<i class="fas fa-microphone" style="color:var(--md-primary);"></i> פתחת מיקרופון ל-' + (connectedViewers[userId] || userId));
 }
 
 function lowerHand(userId) {
@@ -1493,7 +1493,7 @@ function toggleShiurChat() {
     isChatEnabled = !isChatEnabled;
     broadcastShiurCtrl('chat_toggle', { enabled: isChatEnabled });
     applyShiurChatState();
-    vsToast(isChatEnabled ? '<i class="fas fa-comments" style="color:#22c55e;"></i> צ\'אט הופעל' : '<i class="fas fa-comment-slash" style="color:#ef4444;"></i> צ\'אט כובה');
+    vsToast(isChatEnabled ? '<i class="fas fa-comments" style="color:var(--md-primary);"></i> צ\'אט הופעל' : '<i class="fas fa-comment-slash" style="color:var(--md-primary);"></i> צ\'אט כובה');
 }
 
 function toggleWbLock() {
@@ -1501,7 +1501,7 @@ function toggleWbLock() {
     isWbLocked = !isWbLocked;
     broadcastShiurCtrl('wb_lock', { locked: isWbLocked });
     applyWhiteboardLock();
-    vsToast(isWbLocked ? '<i class="fas fa-lock" style="color:#f59e0b;"></i> לוח ציור נעול לצופים' : '<i class="fas fa-lock-open" style="color:#22c55e;"></i> לוח ציור פתוח לכולם');
+    vsToast(isWbLocked ? '<i class="fas fa-lock" style="color:var(--md-primary);"></i> לוח ציור נעול לצופים' : '<i class="fas fa-lock-open" style="color:var(--md-primary);"></i> לוח ציור פתוח לכולם');
 }
 
 function broadcastCurrentSefaria() {
@@ -1522,9 +1522,9 @@ function subscribeToUpdates() {
             showShiurUpdate(payload.message);
         }).subscribe();
         isSubscribedToUpdates = true;
-        vsToast('<i class="fas fa-bell" style="color:#22c55e;"></i> נרשמת לעדכוני השיעור');
+        vsToast('<i class="fas fa-bell" style="color:var(--md-primary);"></i> נרשמת לעדכוני השיעור');
         const btn = document.getElementById('btnSubscribeUpdates');
-        if (btn) { btn.style.background = '#22c55e'; btn.title = 'רשום לעדכונים'; }
+        if (btn) { btn.style.background = 'var(--md-primary)'; btn.title = 'רשום לעדכונים'; }
     } catch(e) { vsToast('שגיאה בהרשמה'); }
 }
 
@@ -1541,8 +1541,8 @@ function sendShiurUpdate() {
 
 function showShiurUpdate(message) {
     const notif = document.createElement('div');
-    notif.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#0f172a;color:white;padding:12px 20px;border-radius:12px;z-index:9000;font-size:0.87rem;font-weight:600;max-width:340px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.12);';
-    notif.innerHTML = `<i class="fas fa-bell" style="color:#fbbf24;margin-left:6px;"></i> ${message} <button onclick="this.parentElement.remove()" style="background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;margin-right:8px;font-size:1rem;">×</button>`;
+    notif.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--md-surface-low);color:var(--md-ink);padding:12px 20px;border-radius:12px;z-index:9000;font-size:0.87rem;font-weight:600;max-width:340px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.12);';
+    notif.innerHTML = `<i class="fas fa-bell" style="color:var(--md-primary);margin-left:6px;"></i> ${message} <button onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--md-ink);cursor:pointer;margin-right:8px;font-size:1rem;">×</button>`;
     document.body.appendChild(notif);
     setTimeout(() => { try { notif.remove(); } catch(e) {} }, 8000);
 }
@@ -1600,7 +1600,7 @@ async function createShiurRoom() {
     }
 
     document.getElementById('createShiurModal').style.display = 'none';
-    vsToast('<i class="fas fa-check" style="color:#22c55e;"></i> השיעור נפתח' + (isPublic ? ' ופורסם לכולם' : ' (פרטי)'));
+    vsToast('<i class="fas fa-check" style="color:var(--md-primary);"></i> השיעור נפתח' + (isPublic ? ' ופורסם לכולם' : ' (פרטי)'));
 
     // מעבר לחדר השיעור
     const url = `video-study.html?room=${newRoomId}&book=${encodeURIComponent(book)}&mode=shiur_teacher&partner=${encodeURIComponent(title)}`;
@@ -1686,25 +1686,25 @@ function loadMyChats() {
         const chavrutas = JSON.parse(localStorage.getItem('torahApp_chavrutas') || '[]');
         const unread = JSON.parse(localStorage.getItem('torahApp_unread') || '{}');
         if (chavrutas.length === 0) {
-            container.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:0.8rem;padding:20px 10px;"><i class="fas fa-users" style="display:block;margin-bottom:6px;font-size:1.5rem;opacity:0.4;"></i>אין חברותות עדיין</div>';
+            container.innerHTML = '<div style="text-align:center;color:var(--md-muted);font-size:0.8rem;padding:20px 10px;"><i class="fas fa-users" style="display:block;margin-bottom:6px;font-size:1.5rem;opacity:0.4;"></i>אין חברותות עדיין</div>';
             return;
         }
         const seen = new Map();
         chavrutas.forEach(c => { if (!seen.has(c.partnerId)) seen.set(c.partnerId, c); });
         container.innerHTML = [...seen.values()].map(c => {
             const unreadCount = unread[c.email] || 0;
-            const badge = unreadCount > 0 ? `<span style="background:#ef4444;color:white;border-radius:50%;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;">${unreadCount}</span>` : '';
-            return `<div onclick="openQuickChat('${c.email}','${(c.name||'חברותא').replace(/'/g,"\\'")}','${c.id||''}')" style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background=''">
-                <div style="width:34px;height:34px;border-radius:50%;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0369a1;flex-shrink:0;">${(c.name||'?').charAt(0)}</div>
+            const badge = unreadCount > 0 ? `<span style="background:var(--md-primary-container);color:var(--md-ink);border-radius:50%;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;">${unreadCount}</span>` : '';
+            return `<div onclick="openQuickChat('${c.email}','${(c.name||'חברותא').replace(/'/g,"\\'")}','${c.id||''}')" style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background = 'var(--md-surface-low)'" onmouseout="this.style.background=''">
+                <div style="width:34px;height:34px;border-radius:50%;background:var(--md-surface-low);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--md-primary);flex-shrink:0;">${(c.name||'?').charAt(0)}</div>
                 <div style="flex:1;min-width:0;">
-                    <div style="font-weight:700;font-size:0.83rem;color:#1e293b;">${c.name||'חברותא'}</div>
-                    <div style="font-size:0.72rem;color:#94a3b8;">${c.book||''}</div>
+                    <div style="font-weight:700;font-size:0.83rem;color:var(--md-primary);">${c.name||'חברותא'}</div>
+                    <div style="font-size:0.72rem;color:var(--md-muted);">${c.book||''}</div>
                 </div>
                 ${badge}
             </div>`;
         }).join('');
     } catch(e) {
-        container.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:0.8rem;padding:10px;">שגיאה בטעינה</div>';
+        container.innerHTML = '<div style="text-align:center;color:var(--md-muted);font-size:0.8rem;padding:10px;">שגיאה בטעינה</div>';
     }
 }
 
@@ -1717,7 +1717,7 @@ async function openQuickChat(email, name, connId) {
     document.getElementById('vsMyChats').style.display = 'none';
 
     const messagesDiv = document.getElementById('vsQuickChatMessages');
-    messagesDiv.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:10px;font-size:0.8rem;">טוען...</div>';
+    messagesDiv.innerHTML = '<div style="text-align:center;color:var(--md-muted);padding:10px;font-size:0.8rem;">טוען...</div>';
 
     if (vsSupabase && connId) {
         try {
@@ -1727,9 +1727,9 @@ async function openQuickChat(email, name, connId) {
                 .order('created_at', { ascending: true })
                 .limit(30);
             renderQuickChatMessages(data || []);
-        } catch(e) { messagesDiv.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:10px;font-size:0.8rem;">שגיאה בטעינה</div>'; }
+        } catch(e) { messagesDiv.innerHTML = '<div style="text-align:center;color:var(--md-muted);padding:10px;font-size:0.8rem;">שגיאה בטעינה</div>'; }
     } else {
-        messagesDiv.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:10px;font-size:0.8rem;">שלח הודעה ראשונה</div>';
+        messagesDiv.innerHTML = '<div style="text-align:center;color:var(--md-muted);padding:10px;font-size:0.8rem;">שלח הודעה ראשונה</div>';
     }
     startQuickChatPoll();
 }
@@ -1739,7 +1739,7 @@ function renderQuickChatMessages(msgs) {
     if (!container) return;
     const myUserId = (() => { try { return JSON.parse(localStorage.getItem('torahApp_user')||'{}').id||''; } catch(e){return '';} })();
     if (msgs.length === 0) {
-        container.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:10px;font-size:0.8rem;">אין הודעות עדיין</div>';
+        container.innerHTML = '<div style="text-align:center;color:var(--md-muted);padding:10px;font-size:0.8rem;">אין הודעות עדיין</div>';
         return;
     }
     container.innerHTML = msgs.map(msg => {
@@ -1747,8 +1747,8 @@ function renderQuickChatMessages(msgs) {
         const time = new Date(msg.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
         const content = (msg.content || '').startsWith('__DELETED__:') ? '<em style="opacity:0.5;">ההודעה נמחקה</em>' : msg.content;
         return `<div id="qmsg-${msg.id}" style="max-width:80%;align-self:${isMe?'flex-end':'flex-start'};">
-            <div style="background:${isMe?'#D3E3FD':'#F2F2F2'};color:#1a1a2e;padding:8px 12px;border-radius:${isMe?'18px 18px 18px 4px':'18px 4px 18px 18px'};font-size:0.85rem;word-break:break-word;line-height:1.45;">${content}</div>
-            <div style="font-size:0.62rem;color:#94a3b8;margin-top:2px;text-align:${isMe?'left':'right'};">${time}</div>
+            <div style="background:${isMe?'var(--md-surface-low)':'var(--md-surface-low)'};color:var(--md-primary);padding:8px 12px;border-radius:${isMe?'18px 18px 18px 4px':'18px 4px 18px 18px'};font-size:0.85rem;word-break:break-word;line-height:1.45;">${content}</div>
+            <div style="font-size:0.62rem;color:var(--md-muted);margin-top:2px;text-align:${isMe?'left':'right'};">${time}</div>
         </div>`;
     }).join('');
     container.scrollTop = container.scrollHeight;
@@ -1774,7 +1774,7 @@ async function sendQuickChat() {
         const container = document.getElementById('vsQuickChatMessages');
         if (container) {
             const time = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-            container.insertAdjacentHTML('beforeend', `<div style="max-width:80%;align-self:flex-end;"><div style="background:#D3E3FD;color:#1a1a2e;padding:8px 12px;border-radius:18px 18px 18px 4px;font-size:0.85rem;word-break:break-word;line-height:1.45;">${text}</div><div style="font-size:0.62rem;color:#94a3b8;margin-top:2px;text-align:left;">${time}</div></div>`);
+            container.insertAdjacentHTML('beforeend', `<div style="max-width:80%;align-self:flex-end;"><div style="background:var(--md-surface-low);color:var(--md-primary);padding:8px 12px;border-radius:18px 18px 18px 4px;font-size:0.85rem;word-break:break-word;line-height:1.45;">${text}</div><div style="font-size:0.62rem;color:var(--md-muted);margin-top:2px;text-align:left;">${time}</div></div>`);
             container.scrollTop = container.scrollHeight;
         }
     } catch(e) { vsToast('שגיאה בשליחת הודעה'); }
@@ -1802,7 +1802,7 @@ function startQuickChatPoll() {
                 data.forEach(msg => {
                     if (msg.sender_id !== myId && !document.getElementById('qmsg-'+msg.id)) {
                         const time = new Date(msg.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-                        container.insertAdjacentHTML('beforeend', `<div id="qmsg-${msg.id}" style="max-width:80%;align-self:flex-start;"><div style="background:#f1f5f9;color:#334155;padding:6px 10px;border-radius:10px;font-size:0.82rem;">${msg.content||''}</div><div style="font-size:0.62rem;color:#94a3b8;margin-top:2px;">${time}</div></div>`);
+                        container.insertAdjacentHTML('beforeend', `<div id="qmsg-${msg.id}" style="max-width:80%;align-self:flex-start;"><div style="background:var(--md-surface);color:var(--md-primary);padding:6px 10px;border-radius:10px;font-size:0.82rem;">${msg.content||''}</div><div style="font-size:0.62rem;color:var(--md-muted);margin-top:2px;">${time}</div></div>`);
                         container.scrollTop = container.scrollHeight;
                     }
                 });
@@ -1909,7 +1909,7 @@ async function initVsUser() {
                     const { data: cur } = await vsSupabase.from('profiles_public').select('reward_points').eq('id', vsUserId).maybeSingle();
                     const newPts = Math.max(0, (cur?.reward_points || 0) + 5);
                     await vsSupabase.from('profiles_public').update({ reward_points: newPts }).eq('id', vsUserId);
-                    setTimeout(() => vsToast('<i class="fas fa-coins" style="color:#fbbf24;"></i> קיבלת 5 זוזים על כניסה לשיעור חי! 🎉'), 3000);
+                    setTimeout(() => vsToast('<i class="fas fa-coins" style="color:var(--md-primary);"></i> קיבלת 5 זוזים על כניסה לשיעור חי! 🎉'), 3000);
                 } catch(e) { console.warn('shiur viewer reward failed:', e); }
             }
         }

@@ -31,6 +31,7 @@ function renderGoals() {
 
 const activeGoals = userGoals.filter(g => g.status === 'active');
     if (activeGoals.length === 0) {
+        list.innerHTML = `<div class="m3-empty">${emptyStateArt('learning-empty')}<h3>כל דרך מתחילה בלימוד אחד</h3><p>עוד אין כאן מסלולים פעילים. בחרו מסלול לימוד חדש,<br>וההתקדמות שלכם תופיע כאן.</p></div>`;
     }
 
     userGoals.forEach(goal => {
@@ -145,10 +146,10 @@ const doneToday = getDailyProgress(goal.id);
 
                     let statusHtml;
                     if (isDailyDone) {
-                        statusHtml = `<span style="color:#16a34a; font-weight:bold; font-size:0.9rem;"><i class="fas fa-check-circle"></i> השלמת את הלימוד היומי</span>`;
+                        statusHtml = `<span style="color:var(--md-primary); font-weight:bold; font-size:0.9rem;"><i class="fas fa-check-circle"></i> השלמת את הלימוד היומי</span>`;
                     } else {
                         statusHtml = `<span class="task-highlight">יעד יומי: ${dailyTarget}</span>
-                        <button onclick="markDailyGoalDone('${goal.id}')" style="background:#22c55e; color:#fff; border:none; border-radius:0.5rem; padding:3px 10px; font-size:0.8rem; font-weight:600; cursor:pointer; margin-right:6px; white-space:nowrap;"><i class="fas fa-check"></i> למדתי היום</button>`;
+                        <button onclick="markDailyGoalDone('${goal.id}')" style="background:var(--md-primary); color:var(--md-on-primary); border:none; border-radius:0.5rem; padding:3px 10px; font-size:0.8rem; font-weight:600; cursor:pointer; margin-right:6px; white-space:nowrap;"><i class="fas fa-check"></i> למדתי היום</button>`;
                     }
 
                     taskDiv.innerHTML = `<div><strong>${goal.bookName}</strong></div><div style="text-align:left;">${statusHtml}
@@ -173,6 +174,9 @@ const doneToday = getDailyProgress(goal.id);
         }
     });
 
+    if (archiveList && !userGoals.some(goal => goal.status === 'completed')) {
+        archiveList.innerHTML = `<div class="m3-empty">${emptyStateArt('archive-empty')}<h3>כאן יישמרו הסיומים שלכם</h3><p>ספרים ומסלולים שהשלמתם יופיעו בארכיון.</p></div>`;
+    }
 updateRankProgressBar(totalLearned);
     document.getElementById('dailyTasksContainer').style.display = hasTasks ? 'block' : 'none';
 
@@ -689,22 +693,22 @@ function showChavrutaOptions(email, name, partnerId, event) {
     popup.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;';
     popup.innerHTML = `
         <div style="background:var(--card-bg,#fff);border-radius:1.5rem;padding:2rem;min-width:280px;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.2);text-align:center;">
-            <div style="width:64px;height:64px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem auto;">
-                <i class="fas fa-user-friends" style="color:#fff;font-size:1.5rem;"></i>
+            <div style="width:64px;height:64px;background:var(--md-primary-container);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem auto;">
+                <i class="fas fa-user-friends" style="color:var(--md-ink);font-size:1.5rem;"></i>
             </div>
             <h3 style="margin:0 0 0.25rem;font-size:1.1rem;font-weight:800;color:var(--text-main);">${name}</h3>
-            <p style="margin:0 0 1.5rem;font-size:0.85rem;color:#64748b;">חברותא פעילה</p>
+            <p style="margin:0 0 1.5rem;font-size:0.85rem;color:var(--md-muted);">חברותא פעילה</p>
             <div style="display:flex;flex-direction:column;gap:0.75rem;">
                 <button onclick="document.getElementById('chavruta-options-popup').remove(); showUserDetails('${partnerId || email}')"
-                    style="padding:0.75rem 1rem;background:#3b82f6;color:#fff;border:none;border-radius:0.75rem;font-size:0.95rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;">
+                    style="padding:0.75rem 1rem;background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:0.75rem;font-size:0.95rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;">
                     <i class="fas fa-user"></i> הצג פרופיל
                 </button>
                 <button onclick="document.getElementById('chavruta-options-popup').remove(); if(typeof openChat==='function') openChat('${email}','${name}')"
-                    style="padding:0.75rem 1rem;background:#22c55e;color:#fff;border:none;border-radius:0.75rem;font-size:0.95rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;">
+                    style="padding:0.75rem 1rem;background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:0.75rem;font-size:0.95rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;">
                     <i class="fas fa-comments"></i> פתח צ'אט משותף
                 </button>
                 <button onclick="document.getElementById('chavruta-options-popup').remove()"
-                    style="padding:0.6rem 1rem;background:none;border:1px solid var(--border-color,#e2e8f0);border-radius:0.75rem;font-size:0.9rem;color:#64748b;cursor:pointer;">
+                    style="padding:0.6rem 1rem;background:none;border:1px solid var(--border-color,#e2e8f0);border-radius:0.75rem;font-size:0.9rem;color:var(--md-muted);cursor:pointer;">
                     ביטול
                 </button>
             </div>
@@ -755,13 +759,13 @@ function setStudyMode(mode) {
     const input = document.getElementById('studyModeInput');
     if (input) input.value = mode;
     const labels = { iyun: 'עיון', iyun_kal: 'עיון קל', bekiut: 'בקיאות' };
-    const colors = { iyun: '#e8951a', iyun_kal: '#6366f1', bekiut: '#10b981' };
+    const colors = { iyun: 'var(--md-primary)', iyun_kal: 'var(--md-primary)', bekiut: 'var(--md-primary)' };
     document.querySelectorAll('.study-mode-btn').forEach(btn => {
         const btnMode = btn.id.replace('sm-','').replace('-','_');
         const isSelected = btnMode === mode;
         btn.style.opacity = isSelected ? '1' : '0.45';
         btn.style.background = isSelected ? colors[mode] : 'transparent';
-        btn.style.color = isSelected ? '#fff' : colors[btnMode] || '#64748b';
+        btn.style.color = isSelected ? 'var(--md-on-primary)' : colors[btnMode] || 'var(--md-muted)';
         btn.style.transform = isSelected ? 'scale(1.05)' : 'scale(1)';
     });
 }
@@ -978,7 +982,7 @@ function showChavrutaDescriptionPrompt(goalId) {
             style="width:100%;border:1px solid var(--border-color,#e2e8f0);border-radius:0.75rem;padding:0.65rem 0.75rem;font-size:0.9rem;resize:none;outline:none;background:var(--bg,#f8fafc);color:var(--text-main);box-sizing:border-box;font-family:inherit;">${goal.chavrutaDescription || ''}</textarea>
         <div style="display:flex;gap:0.75rem;margin-top:1rem;">
             <button onclick="saveChavrutaDescription('${goalId}')"
-                style="flex:1;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:0.75rem;padding:0.65rem;font-weight:700;cursor:pointer;font-size:0.9rem;">שמור תיאור</button>
+                style="flex:1;background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:0.75rem;padding:0.65rem;font-weight:700;cursor:pointer;font-size:0.9rem;">שמור תיאור</button>
             <button onclick="skipChavrutaDescription('${goalId}')"
                 style="padding:0.65rem 1rem;background:var(--bg,#f8fafc);border:1px solid var(--border-color,#e2e8f0);border-radius:0.75rem;font-size:0.85rem;cursor:pointer;color:var(--text-muted,#64748b);font-weight:600;">לא עכשיו</button>
         </div>

@@ -14,21 +14,21 @@ window.addEventListener('offline', () => {
 
     overlay.innerHTML = `
         <div style="background: var(--card-bg, #ffffff); color: var(--text-main, #333333); width: 100%; max-width: 420px; padding: 2rem; border-radius: 24px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); position: relative; border: 1px solid var(--border-color, #e2e8f0);">
-            <button onclick="document.getElementById('offline-overlay').remove()" style="position: absolute; top: 1rem; left: 1rem; background: none; border: none; font-size: 1.25rem; color: #94a3b8; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='var(--danger, #ef4444)'" onmouseout="this.style.color='#94a3b8'">
+            <button onclick="document.getElementById('offline-overlay').remove()" style="position: absolute; top: 1rem; left: 1rem; background: none; border: none; font-size: 1.25rem; color: var(--md-muted); cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color = 'var(--danger, var(--md-primary))'" onmouseout="this.style.color='var(--md-muted)'">
                 <i class="fas fa-times"></i>
             </button>
             
-            <div style="width: 72px; height: 72px; background: #fef2f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; color: #ef4444;">
+            <div style="width: 72px; height: 72px; background: var(--md-surface); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; color: var(--md-primary);">
                 <span class="material-icons-round" style="font-size: 2.5rem;">wifi_off</span>
             </div>
             
             <h2 style="font-size: 1.5rem; font-weight: 800; margin: 0 0 0.75rem 0; color: var(--text-main); display: block; text-align: center;">אין חיבור אינטרנט</h2>
             
-            <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem;">
+            <p style="color: var(--md-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem;">
                 נראה שהתנתקת מהרשת. הנתונים המקומיים שלך שמורים והאפליקציה תמשיך לעבוד במצב אופליין.
             </p>
             
-            <div style="background: var(--bg, #f8fafc); border: 1px dashed #cbd5e1; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;">
+            <div style="background: var(--bg, #f8fafc); border: 1px dashed var(--md-outline); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;">
                 <p style="margin: 0; font-size: 0.9rem; color: var(--accent, #ca8a04); font-weight: 500;">
                     <i class="fas fa-lightbulb" style="margin-left: 5px;"></i>זה זמן מצוין לחזרה על תלמודך!
                 </p>
@@ -94,7 +94,12 @@ function customAlert(msg, isHtml = false) {
         }
         btn.onclick = () => {
             modal.style.display = 'none';
-            resolve();
+            resolve(true);
+        };
+        const closeBtn = document.getElementById('cAlertClose');
+        if (closeBtn) closeBtn.onclick = () => {
+            modal.style.display = 'none';
+            resolve(false);
         };
     });
 }
@@ -222,7 +227,7 @@ function getFullUserBadges(user) {
     const rankName = getRankName(user.learned || 0);
     const rankColor = getRankColor(rankName);
 
-badgesHtml += `<span class="chat-badge" style="background-color: ${rankColor}; border: 1px solid ${rankColor}; color: white;">${rankName}</span>`;
+badgesHtml += `<span class="chat-badge" style="background-color: ${rankColor}; border: 1px solid ${rankColor}; color: var(--md-ink);">${rankName}</span>`;
 
 return badgesHtml;
 }

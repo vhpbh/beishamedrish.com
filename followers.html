@@ -10,14 +10,13 @@
     <link rel="canonical" href="https://beishamedrish.com/followers.html">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
             --primary: #0f172a;
-            --accent: #ca8a04;
-            --bg: #f8fafc;
+            --accent: var(--md-primary);
+            --bg: var(--md-surface);
             --card-bg: #ffffff;
-            --text-main: #334155;
+            --text-main: var(--md-ink);
         }
 
         body {
@@ -48,7 +47,7 @@
             width: 80px;
             height: 80px;
             border-radius: 50%;
-            background: #e2e8f0;
+            background: var(--md-outline);
             color: #94a3b8;
             display: inline-flex;
             align-items: center;
@@ -77,7 +76,7 @@
         .aura-lvl-5,
         .aura-lvl-6 {
             box-shadow: 0 0 15px rgba(59, 130, 246, 0.5), 0 0 30px rgba(59, 130, 246, 0.3);
-            border: 2px solid #3b82f6;
+            border: 2px solid var(--md-primary);
         }
 
         .aura-lvl-7 {
@@ -85,9 +84,12 @@
             border: 2px solid #8b5cf6;
         }
     </style>
+<link rel="stylesheet" href="material3.css?v=landing-blue-2">
+<script src="material3.js" defer></script>
+<script src="interface-polish.js" defer></script>
 </head>
 
-<body>
+<body data-page="followers">
     <h3 style="margin-top:0;">העוקבים שלי</h3>
     <div id="followers-container" class="followers-grid">
         <p>טוען...</p>
@@ -114,7 +116,7 @@
                 .eq('following_email', userEmail);
 
             if (error || !followers || followers.length === 0) {
-                container.innerHTML = '<p>אין לך עוקבים עדיין.</p>';
+                container.innerHTML = `<div class="m3-empty">${emptyStateArt('followers-empty')}<p>אין לך עוקבים עדיין.</p></div>`;
                 return;
             }
 

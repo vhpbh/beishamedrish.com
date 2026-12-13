@@ -8,7 +8,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -224,9 +223,12 @@
 
         strong { color: #ca8a04; }
     </style>
+<link rel="stylesheet" href="material3.css?v=landing-blue-2">
+<script src="material3.js" defer></script>
+<script src="interface-polish.js" defer></script>
 </head>
 
-<body>
+<body data-page="unsubscribe">
     <div class="site-header">
         <a href="https://beishamedrish.com" class="site-logo-wrap">
             <img src="logo-remove.png" alt="בית המדרש" class="site-logo-img" onerror="this.style.display='none'">
@@ -279,7 +281,7 @@
                     card.innerHTML = `
                         <span class="status-icon">❓</span>
                         <h1>משתמש לא נמצא</h1>
-                        <p>כתובת האימייל <strong style="color:#fbbf24">${email}</strong> אינה רשומה במערכת שלנו.</p>
+                        <p>כתובת האימייל <strong style="color:var(--md-primary)">${email}</strong> אינה רשומה במערכת שלנו.</p>
                         <button onclick="location.reload()" class="btn-primary">נסה שוב</button>
                         <hr class="divider">
                         <a href="https://beishamedrish.com" class="back-link"><i class="fas fa-arrow-right"></i> חזרה לאתר</a>
@@ -291,7 +293,7 @@
                     card.innerHTML = `
                         <span class="success-badge"><i class="fas fa-check-circle"></i> כבר הוסרת</span>
                         <h1>כבר מוסר מהרשימה</h1>
-                        <p>כתובת האימייל <strong style="color:#fbbf24">${email}</strong> כבר הוסרה מרשימת התפוצה בעבר.</p>
+                        <p>כתובת האימייל <strong style="color:var(--md-primary)">${email}</strong> כבר הוסרה מרשימת התפוצה בעבר.</p>
                         <a href="https://beishamedrish.com" class="btn-primary">חזרה לאתר</a>
                     `;
                     return;
@@ -322,7 +324,7 @@
                 card.innerHTML = `
                     <span class="success-badge"><i class="fas fa-check-circle"></i> הוסרת בהצלחה</span>
                     <h1>הוסרת מהרשימה</h1>
-                    <p>כתובת האימייל <strong style="color:#fbbf24">${email}</strong> הוסרה מרשימת התפוצה. לא תקבל מאיתנו הודעות נוספות.</p>
+                    <p>כתובת האימייל <strong style="color:var(--md-primary)">${email}</strong> הוסרה מרשימת התפוצה. לא תקבל מאיתנו הודעות נוספות.</p>
                     <a href="https://beishamedrish.com" class="btn-primary">חזרה לאתר</a>
                 `;
             } catch (err) {

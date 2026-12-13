@@ -4,7 +4,7 @@ window.loginWithGoogle = async function loginWithGoogle(btnEl) {
     if (btnEl) {
         btnEl.disabled = true;
         btnEl._origHtml = btnEl.innerHTML;
-        btnEl.innerHTML = `<div style="width:20px;height:20px;border-radius:50%;border:2px solid rgba(0,0,0,0.12);border-top-color:#4285f4;animation:spin 0.7s linear infinite;flex-shrink:0;"></div><span>מתחבר...</span>`;
+        btnEl.innerHTML = `<div style="width:20px;height:20px;border-radius:50%;border:2px solid var(--md-outline);border-top-color:#4285f4;animation:spin 0.7s linear infinite;flex-shrink:0;"></div><span>מתחבר...</span>`;
     }
     try {
         const { data, error } = await supabaseClient.auth.signInWithOAuth({
@@ -764,8 +764,8 @@ function requireAuth() {
         return true;
     }
 
-    customAlert("פעולה זו מצריכה חיבור לאתר. נא להתחבר כדי להמשיך.").then(() => {
-        showAuthOverlay();
+    customAlert("פעולה זו מצריכה חיבור לאתר. נא להתחבר כדי להמשיך.").then(confirmed => {
+        if (confirmed !== false) showAuthOverlay();
     });
 
     return false;
@@ -879,10 +879,10 @@ function checkUsernameAvailability() {
         const isTaken = globalUsersData.some(u => u.original_name && u.original_name.trim().toLowerCase() === name.toLowerCase());
 
         if (isTaken) {
-            indicator.innerHTML = '<span style="background:#fee2e2; color:#ef4444; padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid #fecaca; display:flex; align-items:center; gap:4px; font-weight:bold;">תפוס <i class="fas fa-times"></i></span>';
+            indicator.innerHTML = '<span style="background:var(--md-surface-low); color:var(--md-primary); padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid var(--md-outline); display:flex; align-items:center; gap:4px; font-weight:bold;">תפוס <i class="fas fa-times"></i></span>';
             indicator.title = 'שם משתמש תפוס';
         } else {
-            indicator.innerHTML = '<span style="background:#dcfce7; color:#16a34a; padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid #bbf7d0; display:flex; align-items:center; gap:4px; font-weight:bold;">פנוי <i class="fas fa-check"></i></span>';
+            indicator.innerHTML = '<span style="background:var(--md-surface-low); color:var(--md-primary); padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid var(--md-outline); display:flex; align-items:center; gap:4px; font-weight:bold;">פנוי <i class="fas fa-check"></i></span>';
             indicator.title = 'שם משתמש פנוי';
         }
     }, 300);
@@ -925,10 +925,10 @@ function checkEmailAvailability() {
     emailCheckTimeout = setTimeout(async () => {
         const { data: exists } = await supabaseClient.rpc('check_email_exists', { p_email: email });
         if (exists) {
-            indicator.innerHTML = '<span style="background:#fee2e2; color:#ef4444; padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid #fecaca; display:flex; align-items:center; gap:4px; font-weight:bold;">תפוס <i class="fas fa-times"></i></span>';
+            indicator.innerHTML = '<span style="background:var(--md-surface-low); color:var(--md-primary); padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid var(--md-outline); display:flex; align-items:center; gap:4px; font-weight:bold;">תפוס <i class="fas fa-times"></i></span>';
             indicator.title = 'כתובת אימייל תפוסה';
         } else {
-            indicator.innerHTML = '<span style="background:#dcfce7; color:#16a34a; padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid #bbf7d0; display:flex; align-items:center; gap:4px; font-weight:bold;">פנוי <i class="fas fa-check"></i></span>';
+            indicator.innerHTML = '<span style="background:var(--md-surface-low); color:var(--md-primary); padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid var(--md-outline); display:flex; align-items:center; gap:4px; font-weight:bold;">פנוי <i class="fas fa-check"></i></span>';
             indicator.title = 'כתובת אימייל פנויה';
         }
     }, 500);

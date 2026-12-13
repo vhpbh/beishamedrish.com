@@ -18,17 +18,17 @@ async function renderShop() {
                 <p class="text-slate-500 dark:text-slate-400 mt-1">רכוש רקעים ואייקונים באמצעות הנקודות שצברת</p>
             </div>
             <div class="zuzim-tooltip-wrapper">
-                <div class="bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 px-6 py-3 rounded-2xl font-bold text-xl flex items-center gap-3 shadow-sm border border-amber-100 dark:border-amber-800" style="cursor:help;">
+                <button type="button" class="m3-balance-trigger bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 px-6 py-3 rounded-2xl font-bold text-xl flex items-center gap-3 shadow-sm border border-amber-100 dark:border-amber-800" aria-label="הזוזים שלך — איך מרוויחים זוזים" aria-describedby="zuzim-help" aria-expanded="false" onclick="toggleZuzimHelp(event)">
                     <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-md">
-                        <i class="fas fa-coins" style="color:#fff;"></i>
+                        <i class="fas fa-coins" style="color:var(--md-ink);"></i>
                     </div>
                     <div class="flex flex-col">
                         <span class="text-xs opacity-70 font-normal">הזוזים שלך <i class="fas fa-question-circle" style="font-size:0.7rem;opacity:0.6;"></i></span>
                         <span id="user-points-display" class="leading-none">${currentUser ? (currentUser.reward_points || 0).toLocaleString() : 0}</span>
                     </div>
-                </div>
-                <div class="zuzim-tooltip">
-                    <strong style="font-size:0.85rem;color:#fbbf24;">איך להרוויח עוד זוזים?</strong>
+                </button>
+                <div class="zuzim-tooltip" id="zuzim-help" role="tooltip">
+                    <strong style="font-size:0.85rem;color:var(--md-primary);">איך להרוויח עוד זוזים?</strong>
                     <ul style="margin:6px 0 0 0;padding-right:1rem;list-style:disc;">
                         <li>רצף לימוד יומי — 10–300 זוזים</li>
                         <li>לייק על הודעה — 5 זוזים לשולח</li>
@@ -81,6 +81,7 @@ const ownedData = JSON.parse(localStorage.getItem('torahApp_owned_items') || '{}
         <div class="flex flex-wrap gap-2 mb-6" id="shop-filter-bar">
             ${filterDefs.map(f => `
                 <button
+                    aria-pressed="${activeShopFilter === f.key}"
                     class="shop-filter-btn flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm transition-all border ${activeShopFilter === f.key
                         ? 'bg-amber-500 text-white border-amber-500 shadow-md shadow-amber-200 dark:shadow-amber-900/30'
                         : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-300 dark:hover:border-amber-600'}"
@@ -100,13 +101,13 @@ const ownedData = JSON.parse(localStorage.getItem('torahApp_owned_items') || '{}
 
         if (shopItems.length === 0) {
             html += `<div class="col-span-full text-center text-slate-500 py-20 bg-white dark:bg-slate-800 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
-                <i class="fas fa-store text-4xl mb-4 opacity-50"></i>
+                ${emptyStateArt('shop-empty')}
                 <p class="font-semibold">אין מוצרים זמינים כרגע</p>
                 <p class="text-sm mt-1">בקרוב יתווספו מוצרים חדשים!</p>
             </div>`;
         } else if (visibleItems.length === 0) {
             html += `<div class="col-span-full text-center text-slate-500 py-16 bg-white dark:bg-slate-800 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
-                <i class="fas fa-filter text-4xl mb-4 opacity-40"></i>
+                ${emptyStateArt('shop-empty')}
                 <p class="font-semibold">אין פריטים בקטגוריה זו</p>
                 <p class="text-sm mt-1 opacity-70">נסה קטגוריה אחרת</p>
             </div>`;
@@ -263,7 +264,11 @@ function openProductLandingPage(itemId) {
     if (!item) return;
 
     const modal = document.createElement('div');
-    modal.className = 'modal-overlay';
+    modal.className = 'modal-overlay m3-product-overlay';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', item.title);
+    modal._returnFocus = document.activeElement;
     modal.style.display = 'flex';
     modal.style.zIndex = '5000';
     modal.style.padding = '0';
@@ -322,7 +327,7 @@ const lotteryEntryKey = `torahApp_lottery_${item.id}`;
     } else if (ownedItem) {
         actionBtn = `<button class="w-full py-4 bg-slate-800 text-white rounded-xl font-bold text-lg cursor-default">המוצר כבר ברשותך</button>`;
     } else if (canAfford) {
-        actionBtn = `<button class="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl font-bold text-lg shadow-xl hover:scale-105 transition-transform" onclick="this.closest('.modal-overlay').remove(); purchaseItem('${item.id}', ${item.price_zuzim})">רכוש ב-${item.price_zuzim} זוזים</button>`;
+        actionBtn = `<button class="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl font-bold text-lg shadow-xl hover:scale-105 transition-transform" onclick="closeShopModal(this.closest('.modal-overlay')); purchaseItem('${item.id}', ${item.price_zuzim})">רכוש ב-${item.price_zuzim} זוזים</button>`;
     } else {
         actionBtn = `<button class="w-full py-4 bg-slate-300 text-slate-500 rounded-xl font-bold text-lg cursor-not-allowed">חסרים ${item.price_zuzim - userPoints} זוזים</button>`;
     }
@@ -356,7 +361,7 @@ const providerInfo = item.provider_info || {};
 
     modal.innerHTML = `
         <div class="bg-white dark:bg-slate-900 w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-3xl shadow-2xl relative flex flex-col overflow-hidden">
-            <button class="absolute top-4 left-4 z-20 w-10 h-10 bg-black/20 hover:bg-black/40 text-white rounded-full flex items-center justify-center transition-colors backdrop-blur-sm" onclick="closeShopModal(this.closest('.modal-overlay'))">
+            <button aria-label="סגירת פרטי המוצר" class="absolute top-4 left-4 z-20 w-10 h-10 bg-black/20 hover:bg-black/40 text-white rounded-full flex items-center justify-center transition-colors backdrop-blur-sm" onclick="closeShopModal(this.closest('.modal-overlay'))">
                 <i class="fas fa-times"></i>
             </button>
 
@@ -396,6 +401,9 @@ const providerInfo = item.provider_info || {};
     `;
 
     document.body.appendChild(modal);
+    document.body.classList.add('modal-open');
+    modal.querySelector('.custom-scrollbar').scrollTop = 0;
+    modal.querySelector('[aria-label="סגירת פרטי המוצר"]').focus({preventScroll:true});
 }
 
 function closeShopModal(el) {
@@ -408,7 +416,11 @@ function closeShopModal(el) {
         inner.style.opacity = '0';
         inner.style.transform = 'scale(0.95) translateY(12px)';
     }
-    setTimeout(() => el.remove(), 290);
+    setTimeout(() => {
+        el.remove();
+        if (!document.querySelector('.m3-product-overlay')) document.body.classList.remove('modal-open');
+        el._returnFocus?.focus({preventScroll:true});
+    }, 290);
 }
 
 function setProductMainImage(imgEl, src) {

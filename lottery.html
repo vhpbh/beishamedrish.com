@@ -10,7 +10,6 @@
 <link rel="icon" type="image/png" href="logo-remove.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
 <style>
@@ -168,18 +167,21 @@ html,body{height:100%;background:#060d1a;color:#e2e8f0;overflow:hidden;}
   animation:twinkle var(--d) ease-in-out infinite var(--delay);}
 @keyframes twinkle{0%,100%{opacity:.1;transform:scale(1)}50%{opacity:.9;transform:scale(1.3)}}
 </style>
+<link rel="stylesheet" href="material3.css?v=landing-blue-2">
+<script src="material3.js" defer></script>
+<script src="interface-polish.js" defer></script>
 </head>
-<body>
+<body data-page="lottery">
 
 <!-- Stars -->
 <div class="star-field" id="star-field"></div>
 
 <!-- ── PHASE: WAITING ── -->
 <div id="phase-waiting" style="z-index:10;position:relative;">
-  <div class="waiting-logo"><i class="fas fa-ticket-alt" style="color:#fbbf24;"></i></div>
+  <div class="waiting-logo"><i class="fas fa-ticket-alt" style="color:var(--md-primary);"></i></div>
   <div class="waiting-title">ממתין להגרלה...</div>
   <div class="waiting-sub">ברגע שמנהל יפעיל את ההגרלה, המסך יעדכן אוטומטית לשידור חי.</div>
-  <div style="margin-top:1rem;color:#334155;font-size:.8rem;">
+  <div style="margin-top:1rem;color:var(--md-primary);font-size:.8rem;">
     <i class="fas fa-satellite-dish" style="margin-left:4px;animation:liveblink 1.5s infinite;"></i>
     מחובר לשרת בזמן אמת
   </div>
@@ -193,7 +195,7 @@ html,body{height:100%;background:#060d1a;color:#e2e8f0;overflow:hidden;}
       <span id="cd-lottery-name">הגרלה</span>
     </div>
     <div style="display:flex;align-items:center;gap:.8rem;">
-      <span id="cd-participants" style="font-size:.8rem;color:#64748b;"></span>
+      <span id="cd-participants" style="font-size:.8rem;color:var(--md-muted);"></span>
       <span class="live-pill"><i class="fas fa-circle" style="font-size:.5rem;margin-left:3px;"></i>שידור חי</span>
     </div>
   </div>
@@ -239,7 +241,7 @@ html,body{height:100%;background:#060d1a;color:#e2e8f0;overflow:hidden;}
 <!-- ── PHASE: DRAW (Gumball) ── -->
 <div id="phase-draw" style="z-index:10;position:relative;">
   <div class="draw-title">
-    <i class="fas fa-trophy" style="color:#fbbf24;margin-left:.4rem;"></i>
+    <i class="fas fa-trophy" style="color:var(--md-primary);margin-left:.4rem;"></i>
     מגרילים את הזוכה!
   </div>
 
