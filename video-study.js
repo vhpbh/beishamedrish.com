@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const allowed = await checkBroadcastPermission();
         if (!allowed) {
             alert('אין לך הרשאת שידור. פנה למנהל לקבלת הרשאה.');
-            window.location.href = 'index.html';
+            window.location.href = 'portal.html';
             return;
         }
     }
@@ -737,7 +737,7 @@ async function endSession() {
         try { shiurCtrlChannel.send({ type: 'broadcast', event: 'viewer_leave', payload: { userId: myViewerId } }); } catch(e) {}
     }
 
-    window.location.href = 'index.html#chavrutas';
+    window.location.href = 'portal.html#chavrutas';
 }
 
 // ===== מצב הצגה (presentation mode) =====
