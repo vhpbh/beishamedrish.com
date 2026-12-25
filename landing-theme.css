@@ -43,28 +43,17 @@ body,.header{background:#fff}.hero{background:#fff}.features.section,.paths.sect
 
 /* Learning tracks and quotations */
 section[id], #study-experience-title {scroll-margin-top:100px}
-.path-browser .tabs {order:0;gap:8px}
-.path-browser .tabs button {color:#345578;font-size:15px;cursor:pointer}
-.book-page img {display:block;width:100%;height:135px;object-fit:cover;border-radius:6px;margin-bottom:16px}
-.book-page-title {color:#516e8c}
-.book-page h3 {font-size:22px;margin:10px 0}
-.book-page p {font-size:16px;line-height:1.65;color:#435e79;margin:0}
-.summary-page {text-align:center;background:linear-gradient(to left,#eff3f8,#fff 11%);border-radius:8px 0 0 8px;padding-top:70px}
-.summary-page h3 {margin:25px 0 15px}
+@media(min-width:721px){
+  .experience-image {min-height:428px}
+  .experience-copy {align-self:center}
+}
+@media(min-width:1001px){
+  .experience-image {min-height:451px}
+}
 .quote figure {max-width:850px;margin:auto;text-wrap:balance}
 .quote figcaption {color:#516e8c;font-size:16px}
 .quote button {border:1px solid #cedbea;background:white;color:#365878;border-radius:50%;width:44px;height:44px;margin:20px 5px 0;cursor:pointer;font-size:21px}
 .quote button:hover {background:#edf2f8}
-@media(max-width:600px){
-  .open-study-book {grid-template-columns:1fr}
-  .open-study-book:after {display:none}
-  .summary-page {padding-top:28px;border-top:1px solid #dbe4ef;background:white}
-  .summary-page p br {display:none}
-  .summary-page p {text-wrap:balance}
-  .book-ribbon {height:33px}
-  .path-browser .tabs {display:grid;grid-template-columns:1fr 1fr}
-  .path-browser .tabs button {font-size:14px;padding:12px 5px}
-}
 .hero {overflow:clip}
 @media(max-width:420px){
   .header {padding-inline:10px;gap:5px}

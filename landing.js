@@ -14,28 +14,6 @@ faqTriggers.forEach(trigger=>trigger.addEventListener('click',()=>{
   });
 }));
 
-const tabs = [...document.querySelectorAll('[role=tab]')];
-function selectPath(selected) {
-  for (const tab of tabs) {
-    const active = selected === tab;
-    tab.setAttribute('aria-selected', String(active));
-    tab.tabIndex = active ? 0 : -1;
-    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
-  }
-  document.getElementById('selected-name').textContent = selected.textContent;
-}
-tabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => selectPath(tab));
-  tab.addEventListener('keydown', event => {
-    const target = {ArrowLeft: index + 1, ArrowRight: index - 1, Home: 0, End: tabs.length - 1}[event.key];
-    if (target === undefined) return;
-    event.preventDefault();
-    const next = tabs[(target + tabs.length) % tabs.length];
-    selectPath(next);
-    next.focus();
-  });
-});
-
 const quotes = [...document.querySelectorAll('.quote figure')];
 let currentQuote = 0;
 document.querySelectorAll('.quote button').forEach((button, index) => {

@@ -86,7 +86,11 @@ body.m3-app {padding-top:88px!important;padding-bottom:28px;padding-right:248px}
 .m3-app .header-search-input-wrapper .material-icons-round {color:var(--md-muted)}
 .m3-app .header-group-right {margin-right:auto;gap:12px;flex-shrink:0}
 .m3-app .btn-donate-header {border-radius:100px!important;background:transparent!important;color:var(--md-primary)!important;border:1px solid var(--md-outline)!important;box-shadow:none!important;font-size:12px!important;padding:10px 18px!important}
-.m3-app .btn-video-header,.m3-app .btn-video-mobile {display:none!important}
+.m3-app .btn-video-header {background:var(--md-primary);color:var(--md-on-primary)}
+@media(max-width:1200px){
+  .m3-app .btn-video-header {display:none!important}
+  .m3-app .btn-video-mobile {display:flex!important}
+}
 .m3-app .header-action-btn,.m3-app .profile-btn {background:var(--md-surface-low)!important;color:var(--md-primary)!important;border:0!important;box-shadow:none!important;width:42px;height:42px;border-radius:50%!important}
 .m3-app #mainHeaderLogo {object-fit:contain}
 .m3-app>.container {max-width:1390px!important;padding:22px 40px 40px!important;margin:0 auto!important;width:100%;}

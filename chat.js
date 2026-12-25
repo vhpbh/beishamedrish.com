@@ -361,7 +361,7 @@ function openChat(partnerEmail, partnerName, startMinimized = false, forceFloati
             `<footer class="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
                     <div class="max-w-5xl mx-auto relative flex items-center gap-3">
                         <div id="mentions-popup-${partnerEmail}" class="mentions-popup"></div>
-                        ${!isBook && !isSystem && !isUpdates && !isMentions ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl shrink-0" onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" title="שיחות וידאו — בקרוב" style="background:var(--md-surface); color:var(--md-muted); border:none; cursor:not-allowed; opacity:0.6;"><i class="fas fa-video-slash text-sm"></i></button>` : ''}
+                        ${!isBook && !isSystem && !isUpdates && !isMentions ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl shrink-0" data-contact="${encodeURIComponent(partnerEmail)}" onclick="event.stopPropagation();sendVideoCallInvite(decodeURIComponent(this.dataset.contact))" title="הזמנה לשיחת וידאו" style="background:var(--md-surface); color:var(--md-primary); border:none; cursor:pointer;"><i class="fas fa-video text-sm"></i></button>` : ''}
                         <input type="text" id="input-${partnerEmail}" autocomplete="off" class="w-full h-12 bg-slate-100 dark:bg-slate-800 border-none rounded-xl px-5 text-sm focus:ring-2 focus:ring-blue-500/50 dark:text-white dark:placeholder-slate-500" placeholder="הקלד הודעה..."
                         oninput="handleTyping('${partnerEmail}'); handleMentionInput(event, '${partnerEmail}')"
                         onkeyup="saveChatDraft('${partnerEmail}', this.value)"
@@ -859,7 +859,7 @@ async function loadChatIntoMainArea(email, name, el) {
                 <div id="reply-preview-${email}" class="reply-preview"></div>
                 <div class="max-w-5xl mx-auto relative flex items-center gap-3">
                     <div id="mentions-popup-${email}" class="mentions-popup"></div>
-                    ${!isBook && !isSystem && !isArchived ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl shrink-0" onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" title="שיחות וידאו — בקרוב" style="background:var(--md-surface); color:var(--md-muted); border:none; cursor:not-allowed; opacity:0.6;"><i class="fas fa-video-slash text-sm"></i></button>` : ''}
+                    ${!isBook && !isSystem && !isArchived ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl shrink-0" data-contact="${encodeURIComponent(email)}" onclick="event.stopPropagation();sendVideoCallInvite(decodeURIComponent(this.dataset.contact))" title="הזמנה לשיחת וידאו" style="background:var(--md-surface); color:var(--md-primary); border:none; cursor:pointer;"><i class="fas fa-video text-sm"></i></button>` : ''}
                     ${hasPermission('announce') && isBook ? `<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-amber-500 text-white hover:bg-amber-600 transition-colors shrink-0" onclick="sendSystemAnnouncement('${email}')" title="שלח הודעת מערכת"><i class="fas fa-bullhorn text-sm"></i></button>` : ''}
                     <input type="text" id="input-${email}" autocomplete="off" class="w-full h-12 bg-slate-100 dark:bg-slate-800 border-none rounded-xl px-5 text-sm focus:ring-2 focus:ring-blue-500/50 dark:text-white dark:placeholder-slate-500" placeholder="הקלד הודעה..."
                         oninput="handleTyping('${email}'); handleMentionInput(event, '${email}')"
@@ -1463,22 +1463,23 @@ if (isDeletedMsg) {
     } else if (typeof text === 'string' && text.startsWith('__VIDEO_INVITE__:')) {
         const parts = text.split(':');
         const videoRoomId = parts[1] || '';
-        const videoBook = decodeURIComponent(parts.slice(2).join(':') || 'לימוד חברותא');
+        let videoBook = 'לימוד חברותא';
+        try { videoBook = decodeURIComponent(parts.slice(2).join(':')) || videoBook; } catch {}
         const isSentByMe = type === 'me';
         const targetPartnerEmail = isSentByMe ? partnerEmail : (senderEmail || partnerEmail);
         const targetPartnerUser = globalUsersData.find(u => u.email === targetPartnerEmail);
         const targetName = targetPartnerUser ? targetPartnerUser.name : targetPartnerEmail.split('@')[0];
-        const joinUrl = `video-study.html?room=${encodeURIComponent(videoRoomId)}&book=${encodeURIComponent(videoBook)}&partner=${encodeURIComponent(isSentByMe ? (globalUsersData.find(u=>u.email===partnerEmail)?.name||partnerEmail) : (currentUser?.name||currentUser?.email||''))}&mode=chavruta`;
+        const joinUrl = videoRoomUrl(videoRoomId, videoBook, targetName);
         div.innerHTML = `
             <div style="background:var(--md-primary-container);color:var(--md-ink);padding:12px 16px;border-radius:12px;display:flex;flex-direction:column;gap:8px;min-width:200px;">
                 <div style="font-size:1rem;font-weight:800;display:flex;align-items:center;gap:8px;">
                     <i class="fas fa-video"></i> הזמנה לשיחת וידאו
                 </div>
                 <div style="font-size:0.82rem;opacity:0.85;">${isSentByMe ? 'שלחת הזמנה לשיחת וידאו' : 'הוזמנת לשיחת וידאו'}</div>
-                ${videoBook && videoBook !== 'לימוד חברותא' ? `<div style="font-size:0.78rem;opacity:0.75;"><i class="fas fa-book-open" style="margin-left:4px;"></i>${videoBook}</div>` : ''}
-                <button onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" style="background:rgba(255,255,255,0.4);color:var(--md-ink);border:none;padding:8px 16px;border-radius:8px;font-weight:800;cursor:not-allowed;font-family:Assistant,sans-serif;font-size:0.87rem;display:flex;align-items:center;gap:6px;justify-content:center;opacity:0.7;">
-                    <i class="fas fa-video-slash"></i> אינו זמין כרגע
-                </button>
+                ${videoBook && videoBook !== 'לימוד חברותא' ? `<div style="font-size:0.78rem;opacity:0.75;"><i class="fas fa-book-open" style="margin-left:4px;"></i>${videoBook.replaceAll("&","&amp;").replaceAll("<","&lt;")}</div>` : ''}
+                <a href="${joinUrl}" target="_blank" rel="noopener noreferrer" style="background:var(--md-primary);color:var(--md-on-primary);padding:10px 16px;border-radius:8px;font-weight:700;text-align:center">
+                    <i class="fas fa-video"></i> הצטרפות לשיחה
+                </a>
             </div>
         `;
     } else if (text.includes('<button') || text.includes('chat-quote') || text.includes('<strong>') || text.includes('<b>') || text.includes('<br>') || text.includes('<span')) {
@@ -2285,6 +2286,42 @@ function handleReactionRealtime(payload) {
     if (msgId) updateMessageLikeCount(msgId);
 }
 
-async function sendVideoCallInvite(partnerEmail, partnerName) {
-    showToast('שיחות וידאו אינן זמינות כרגע', 'info');
+function videoRoomUrl(room, book, partner) {
+    return 'video-study.html?' + new URLSearchParams({room, book, partner, mode: 'chavruta'});
+}
+
+const pendingVideoInvites = new Set();
+async function sendVideoCallInvite(contact, partnerName, book) {
+    if (!requireAuth()) return;
+    const conn = chavrutaConnections.find(c => c.email === contact || c.partnerId === contact);
+    if (!conn?.id || !conn.email || currentUser.isBanned || blockedUsers.includes(conn.email) ||
+        globalUsersData.some(u => u.id === conn.partnerId && u.isBanned)) {
+        showToast('ניתן להזמין רק חברותא פעילה שאינה חסומה', 'error');
+        return;
+    }
+    if (pendingVideoInvites.has(conn.id)) return;
+    if (!confirm('לשלוח הזמנה בצ׳אט ולפתוח שיחת וידאו עם ' + (partnerName || conn.name || 'החברותא') + '?')) return;
+    pendingVideoInvites.add(conn.id);
+    const room = crypto.randomUUID();
+    book = book || conn.book || 'לימוד חברותא';
+    const url = videoRoomUrl(room, book, partnerName || conn.name || 'חברותא');
+    const popup = window.open('about:blank','_blank');
+    if (popup) popup.opener = null;
+    try {
+        // Keep the room link in the private conversation, off the global broadcast channel.
+        const {data, error} = await supabaseClient.from('chat_private').insert({
+            connection_id: conn.id, sender_id: currentUser.id, sender_email: currentUser.email,
+            content: '__VIDEO_INVITE__:' + room + ':' + encodeURIComponent(book)
+        }).select().single();
+        if (error || !data) throw error;
+        if (popup && !popup.closed) popup.location.replace(url);
+        else location.assign(url);
+        try { appendMessageToWindow(conn.email, data.content, 'me', data.id, data.created_at, false, currentUser.email); }
+        catch (e) { console.warn('Video invite display failed',e); }
+    } catch (error) {
+        if (popup && !popup.closed && popup.location.href === 'about:blank') popup.close();
+        showToast('שליחת ההזמנה נכשלה. בדוק את החיבור ונסה שוב.', 'error');
+    } finally {
+        pendingVideoInvites.delete(conn.id);
+    }
 }

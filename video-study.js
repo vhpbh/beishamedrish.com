@@ -107,9 +107,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ניתוח פרמטרים מה-URL
     const params = new URLSearchParams(window.location.search);
     roomId      = params.get('room') || generateRoomId();
-    bookName    = decodeURIComponent(params.get('book') || 'לימוד חברותא');
-    partnerName = decodeURIComponent(params.get('partner') || '');
+    bookName    = params.get('book') || 'לימוד חברותא';
+    partnerName = params.get('partner') || '';
     sessionMode = params.get('mode') || 'chavruta';
+    if (!['chavruta','shiur_teacher','shiur_viewer'].includes(sessionMode)) {
+        document.getElementById('loadingSub').textContent = 'מצב שיחה לא נתמך';
+        return;
+    }
+    if (!params.get('room')) {
+        params.set('room',roomId);
+        history.replaceState(null, '', '?' + params);
+    }
 
     // עדכון UI בכותרת
     document.getElementById('vsBookName').textContent = bookName;
@@ -160,16 +168,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // הוסף חדר לדמו ול-DB
-    if (sessionMode !== 'stealth') await registerDemoRoom();
+    if (sessionMode === 'shiur_teacher') await registerDemoRoom();
 
     // אתחול רכיבים
     populateSefariaBooks();
     initWhiteboard();
 
     // טעינה דחויה להצגה חלקה
-    await delay(600);
+
     document.getElementById('loadingSub').textContent = 'מחבר לחדר...';
-    await delay(800);
+
 
     // הסתר לודינג ואתחל WebRTC
     hideLoading();
@@ -202,7 +210,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.addEventListener('resize', handleResize);
 });
 
-function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function callStatus(message, retry = false) {
+    if (Object.values(peerConns).some(pc => pc.connectionState === 'connected')) return;
+    document.getElementById('waitingOverlay').classList.remove('hidden');
+    document.getElementById('waitingSub').textContent = message;
+    document.getElementById('retryCall').hidden = !retry;
+}
 
 // =====================================================
 // ===== WebRTC – שיחות וידאו מובנות (Google STUN) ====
@@ -217,6 +230,7 @@ async function initWebRTC() {
     if (labelEl) labelEl.textContent = window.vsUserName || 'אני';
 
     // סטלת' — אין מדיה מקומית, רק קבלה
+    if (isViewer) setViewerMicLock(true);
     if (isStealth) {
         const wrap = document.getElementById('localVideoWrap');
         if (wrap) wrap.style.display = 'none';
@@ -229,7 +243,10 @@ async function initWebRTC() {
         } catch(e) {
             // נסה audio בלבד אם אין מצלמה
             try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); }
-            catch(e2) { vsToast('לא ניתן לגשת למצלמה/מיקרופון'); }
+            catch {
+                try { localStream = await navigator.mediaDevices.getUserMedia({video:true}); }
+                catch { vsToast('לא ניתנה גישה למצלמה ולמיקרופון. ניתן לצפות ולהאזין בלבד.'); }
+            }
         }
 
         if (localStream) {
@@ -244,6 +261,13 @@ async function initWebRTC() {
     }
 
     // הפעל signaling
+    for (const [kind, id, icon, off] of [['video','btnCamera','cameraIcon','video'],['audio','btnMic','micIcon','microphone']]) {
+        if (localStream?.getTracks().some(t => t.kind === kind)) continue;
+        const button = document.getElementById(id);
+        button.disabled = true;
+        button.title = 'יש לאפשר גישה בהגדרות הדפדפן ולטעון מחדש';
+        document.getElementById(icon).className = 'fas fa-' + off + '-slash';
+    }
     initWebRTCSignaling();
 }
 
@@ -262,7 +286,7 @@ async function _maybeSendOffer(remotePeerId, remoteMode) {
     let shouldOffer = false;
     if (sessionMode === 'chavruta') {
         // ה-peerId הגבוה יותר שולח offer — מונע כפילות
-        shouldOffer = localPeerId > remotePeerId;
+        shouldOffer = remoteMode === 'chavruta' && localPeerId > remotePeerId;
     } else if (sessionMode === 'shiur_teacher') {
         shouldOffer = (remoteMode === 'shiur_viewer');
     } else if (sessionMode === 'stealth') {
@@ -273,8 +297,23 @@ async function _maybeSendOffer(remotePeerId, remoteMode) {
     if (shouldOffer) await sendOffer(remotePeerId);
 }
 
+let discoveryTimer;
+let callEnded = false;
+function announcePeer() {
+    if (callEnded || signalChannel?.state !== 'joined') return;
+    return signalChannel.send({type:'broadcast',event:'peer_join',payload:_myPresence()})
+        .catch(() => callStatus('לא ניתן להתחבר לחדר', true));
+}
+
 function initWebRTCSignaling() {
-    if (!vsSupabase) return;
+    if (callEnded) {
+        localStream?.getTracks().forEach(track => track.stop());
+        return;
+    }
+    if (!vsSupabase || !window.RTCPeerConnection) {
+        callStatus('לא ניתן להפעיל שיחות בדפדפן או ברשת זו', true);
+        return;
+    }
 
     signalChannel = vsSupabase.channel('rtc_signal_' + roomId, {
         config: { broadcast: { self: false, ack: false } }
@@ -314,7 +353,7 @@ function initWebRTCSignaling() {
     signalChannel.on('broadcast', { event: 'rtc_answer' }, async ({ payload }) => {
         if (payload.to !== localPeerId) return;
         const pc = peerConns[payload.from];
-        if (!pc) return;
+        if (!pc || pc.signalingState !== 'have-local-offer') return;
         try {
             await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
             // רוקן תור ICE שנצבר לפני ה-answer
@@ -339,25 +378,47 @@ function initWebRTCSignaling() {
     });
 
     // ── peer_leave ────────────────────────────────────
+    signalChannel.on('broadcast', {event:'peer_reset'}, ({payload}) => {
+        if (payload.to !== localPeerId || !peerConns[payload.from]) return;
+        closePeer(payload.from);
+        removeRemoteVideo(payload.from);
+        setTimeout(announcePeer, 1000);
+    });
+
     signalChannel.on('broadcast', { event: 'peer_leave' }, ({ payload }) => {
-        removeRemoteVideo(payload.peerId);
         closePeer(payload.peerId);
+        removeRemoteVideo(payload.peerId);
+        callStatus('המשתתף יצא מהשיחה. ממתין להצטרפות…');
     });
 
     // ── Subscribe ─────────────────────────────────────
-    signalChannel.subscribe(async (status) => {
-        if (status !== 'SUBSCRIBED') return;
-        if (sessionMode === 'stealth') return; // מנהל נכנס בשקט
-
-        // הכרז על נוכחותך — פירים קיימים יענו עם peer_hello
-        await signalChannel.send({
-            type: 'broadcast', event: 'peer_join',
-            payload: _myPresence()
-        });
+    signalChannel.subscribe(status => {
+        clearInterval(discoveryTimer);
+        if (callEnded) return;
+        if (status !== 'SUBSCRIBED') {
+            callStatus('הקשר עם שרת השיחות נותק. מנסה להתחבר שוב…', true);
+            return;
+        }
+        callStatus(sessionMode === 'shiur_viewer' ? 'ממתין לשידור…' :
+            sessionMode === 'shiur_teacher' ? 'ממתין לצופים…' : 'ממתין לחברותא…');
+        announcePeer();
+        discoveryTimer = setInterval(() => {
+            if (!Object.keys(peerConns).length) announcePeer();
+        }, 7000);
     });
 }
 
-// ── Peer Connection ───────────────────────────────────
+function retryPeer(peerId, pc) {
+    if (callEnded || peerConns[peerId] !== pc) return;
+    closePeer(peerId);
+    removeRemoteVideo(peerId);
+    callStatus('החיבור נקטע. מנסה להתחבר שוב…', true);
+    // Both sides discard the old negotiation before the designated caller offers again.
+    signalChannel.send({type:'broadcast',event:'peer_reset',payload:{from:localPeerId,to:peerId}})
+        .catch(() => {});
+    setTimeout(announcePeer, 1200);
+}
+
 function createPC(peerId) {
     if (peerConns[peerId]) return peerConns[peerId];
 
@@ -365,13 +426,16 @@ function createPC(peerId) {
     peerConns[peerId] = pc;
 
     // הוסף tracks מקומיים (לא בסטלת')
-    if (localStream && sessionMode !== 'stealth') {
-        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    for (const kind of ['audio','video']) {
+        const track = kind === 'video' && isSharing ? screenStream.getVideoTracks()[0] :
+            localStream?.getTracks().find(t => t.kind === kind);
+        if (track) pc.addTrack(track, localStream || screenStream);
+        else pc.addTransceiver(kind, {direction:kind === 'video' ? 'sendrecv' : 'recvonly'});
     }
+    pc._timeout = setTimeout(() => retryPeer(peerId, pc), 30000);
 
-    // ICE candidate → שלח דרך Supabase
     pc.onicecandidate = ({ candidate }) => {
-        if (!candidate || !signalChannel) return;
+        if (!candidate || !signalChannel || peerConns[peerId] !== pc) return;
         signalChannel.send({
             type: 'broadcast', event: 'rtc_ice',
             payload: { to: peerId, from: localPeerId, candidate }
@@ -379,57 +443,31 @@ function createPC(peerId) {
     };
 
     // עדכון overlay לפי שלב ה-ICE
-    pc.oniceconnectionstatechange = () => {
-        const sub = document.getElementById('waitingSub');
-        const overlay = document.getElementById('waitingOverlay');
-        switch (pc.iceConnectionState) {
-            case 'checking':
-                if (sub) sub.textContent = 'בודק מסלולי חיבור...';
-                break;
+    pc.ontrack = ({track}) => {
+        if (peerConns[peerId] !== pc) return;
+        if (!pc._remoteStream) pc._remoteStream = new MediaStream();
+        pc._remoteStream.addTrack(track);
+        addRemoteVideo(peerId, pc._remoteStream);
+    };
+
+    pc.onconnectionstatechange = () => {
+        if (peerConns[peerId] !== pc) return;
+        switch (pc.connectionState) {
             case 'connected':
-            case 'completed':
-                // ICE הצליח — הוידאו אמור להגיע מיד
-                if (sub) sub.textContent = 'מחובר! טוען וידאו...';
+                clearTimeout(pc._timeout);
+                document.getElementById('waitingOverlay').classList.add('hidden');
                 break;
-            case 'failed':
-                if (sub) sub.textContent = 'החיבור נכשל — מנסה שוב...';
-                if (overlay) overlay.classList.remove('hidden');
-                // ניסיון ICE restart
-                pc.restartIce();
+            case 'connecting':
+                callStatus('מחבר קול ותמונה…');
                 break;
             case 'disconnected':
-                if (sub) sub.textContent = 'החיבור הופסק זמנית...';
-                if (overlay) overlay.classList.remove('hidden');
+                callStatus('החיבור הופסק זמנית…', true);
+                clearTimeout(pc._timeout);
+                pc._timeout = setTimeout(() => retryPeer(peerId, pc), 8500);
                 break;
-        }
-    };
-
-    // קבלת track מרוחק → הצג video
-    pc.ontrack = (event) => {
-        let stream = event.streams?.[0];
-        if (!stream) {
-            // Safari / Firefox edge-case — בנה stream ידנית
-            stream = pc._remoteStream;
-            if (!stream) { stream = new MediaStream(); pc._remoteStream = stream; }
-            stream.addTrack(event.track);
-        }
-        addRemoteVideo(peerId, stream);
-    };
-
-    // ניתוק
-    pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'disconnected') {
-            // מצב זמני — הוצג overlay אבל אל תסגור את החיבור, הוא עשוי להתאושש
-            const overlay = document.getElementById('waitingOverlay');
-            if (overlay) overlay.classList.remove('hidden');
-            const sub = document.getElementById('waitingSub');
-            if (sub) sub.textContent = 'החיבור הופסק זמנית, מנסה שוב...';
-            return;
-        }
-        if (['failed', 'closed'].includes(pc.connectionState)) {
-            removeRemoteVideo(peerId);
-            closePeer(peerId);
-            vsToast('<i class="fas fa-circle-xmark" style="color:var(--md-primary);"></i> ' + (peerNames[peerId] || 'משתתף') + ' התנתק');
+            case 'failed':
+                retryPeer(peerId, pc);
+                break;
         }
     };
 
@@ -479,9 +517,11 @@ async function handleOffer({ from, sdp, displayName }) {
 
 function closePeer(peerId) {
     if (peerConns[peerId]) {
+        clearTimeout(peerConns[peerId]._timeout);
         peerConns[peerId].close();
         delete peerConns[peerId];
     }
+    delete _iceQueue[peerId];
     delete peerNames[peerId];
 }
 
@@ -489,12 +529,7 @@ function closePeer(peerId) {
 function addRemoteVideo(peerId, stream) {
     // עדכן video קיים (אם כבר נוצר)
     const existingVideo = document.getElementById('rv_' + peerId);
-    if (existingVideo) {
-        existingVideo.srcObject = stream;
-        existingVideo.muted = true;
-        existingVideo.play().catch(() => {});
-        return;
-    }
+    if (existingVideo) return;
 
     const wrap  = document.createElement('div');
     wrap.id = 'rvc_' + peerId;
@@ -504,7 +539,7 @@ function addRemoteVideo(peerId, stream) {
     video.id = 'rv_' + peerId;
     video.autoplay = true;
     video.playsInline = true;
-    video.muted = true;       // חובה ל-Chrome autoplay policy
+    video.muted = false;
     video.srcObject = stream;
 
     const label = document.createElement('div');
@@ -517,36 +552,22 @@ function addRemoteVideo(peerId, stream) {
     unmuteBtn.title = 'הפעל שמע';
     unmuteBtn.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--md-primary);color:var(--md-on-primary);border:none;border-radius:12px;padding:10px 20px;font-size:0.9rem;font-weight:700;cursor:pointer;z-index:10;font-family:inherit;box-shadow:0 4px 16px rgba(0,0,0,0.5);';
     unmuteBtn.innerHTML = '<i class="fas fa-volume-mute" style="margin-left:6px;"></i> לחץ להפעלת שמע';
-    unmuteBtn.onclick = () => {
-        video.muted = false;
-        video.play().catch(() => {});
-        unmuteBtn.remove();
-    };
-
-    wrap.appendChild(video);
-    wrap.appendChild(label);
-    wrap.appendChild(unmuteBtn);
+    unmuteBtn.hidden = true;
+    wrap.append(video, label, unmuteBtn);
     document.getElementById('remoteVideos').appendChild(wrap);
-
-    // הפעל play — muted=true מבטיח שלא נחסם
-    video.play().catch(e => {
-        console.warn('remote video play failed:', e);
-    });
-    // אחרי שהמשתמש מקבל gesture, ננסה להפעיל עם שמע
-    document.addEventListener('click', function _unmuteTry() {
-        if (!video.muted) { document.removeEventListener('click', _unmuteTry); return; }
+    async function playRemote() {
         video.muted = false;
-        video.play().then(() => {
-            document.removeEventListener('click', _unmuteTry);
-            const btn = document.getElementById('unmute_' + peerId);
-            if (btn) btn.remove();
-        }).catch(() => { video.muted = true; });
-    }, { once: false });
-
-    // הסתר overlay "ממתין"
-    const overlay = document.getElementById('waitingOverlay');
-    if (overlay) overlay.classList.add('hidden');
-
+        try {
+            await video.play();
+            unmuteBtn.hidden = true;
+        } catch {
+            video.muted = true;
+            unmuteBtn.hidden = false;
+            video.play().catch(() => {});
+        }
+    }
+    unmuteBtn.onclick = playRemote;
+    playRemote();
     _syncViewerCount();
 }
 
@@ -593,7 +614,7 @@ function toggleCamera() {
     }
     // אפקט חזותי על הוידאו המקומי
     const localVideo = document.getElementById('localVideo');
-    if (localVideo) localVideo.style.opacity = isCameraOff ? '0' : '1';
+    if (localVideo && !isSharing) localVideo.style.opacity = isCameraOff ? '0' : '1';
     const btn  = document.getElementById('btnCamera');
     const icon = document.getElementById('cameraIcon');
     btn.classList.toggle('off', isCameraOff);
@@ -613,7 +634,7 @@ async function toggleShare() {
 
         // החלף video track בכל חיבורי ה-peer
         Object.values(peerConns).forEach(pc => {
-            const sender = pc.getSenders().find(s => s.track?.kind === 'video');
+            const sender = pc.getTransceivers().find(t => t.receiver.track.kind === 'video')?.sender;
             if (sender) sender.replaceTrack(screenTrack).catch(() => {});
         });
 
@@ -624,6 +645,7 @@ async function toggleShare() {
                 screenTrack,
                 ...(localStream ? localStream.getAudioTracks() : [])
             ]);
+            localVideo.style.opacity = '1';
             localVideo.srcObject = combined;
         }
 
@@ -644,14 +666,15 @@ function _stopScreenShare() {
     }
     // החזר track מצלמה
     const camTrack = localStream?.getVideoTracks()[0];
-    if (camTrack) {
-        Object.values(peerConns).forEach(pc => {
-            const sender = pc.getSenders().find(s => s.track?.kind === 'video');
-            if (sender) sender.replaceTrack(camTrack).catch(() => {});
-        });
-    }
+    Object.values(peerConns).forEach(pc => {
+        const sender = pc.getTransceivers().find(t => t.receiver.track.kind === 'video')?.sender;
+        if (sender) sender.replaceTrack(camTrack || null).catch(() => {});
+    });
     const localVideo = document.getElementById('localVideo');
-    if (localVideo && localStream) localVideo.srcObject = localStream;
+    if (localVideo) {
+        localVideo.srcObject = localStream;
+        localVideo.style.opacity = isCameraOff ? '0' : '1';
+    }
     document.getElementById('btnShare').classList.remove('active-share');
     vsToast('הופסק שיתוף מסך');
 }
@@ -680,7 +703,8 @@ function toggleFullscreen() {
 }
 
 function copyRoomLink() {
-    const url = `${window.location.origin}/video-study.html?room=${roomId}&book=${encodeURIComponent(bookName)}&mode=chavruta`;
+    const mode = sessionMode === 'chavruta' ? 'chavruta' : 'shiur_viewer';
+    const url = location.origin + '/video-study.html?' + new URLSearchParams({room:roomId, book:bookName, mode});
     if (navigator.clipboard) {
         navigator.clipboard.writeText(url).then(() => vsToast('<i class="fas fa-check" style="color:var(--md-primary);"></i> הקישור הועתק!')).catch(() => fallbackCopy(url));
     } else fallbackCopy(url);
@@ -697,13 +721,27 @@ function fallbackCopy(text) {
     vsToast('<i class="fas fa-check" style="color:var(--md-primary);"></i> הקישור הועתק!');
 }
 
+let leaveSignal;
+function stopCall() {
+    if (callEnded) return;
+    callEnded = true;
+    clearInterval(timerInterval);
+    clearInterval(discoveryTimer);
+    localStream?.getTracks().forEach(track => track.stop());
+    screenStream?.getTracks().forEach(track => track.stop());
+    Object.keys(peerConns).forEach(closePeer);
+    leaveSignal = signalChannel?.send({type:'broadcast',event:'peer_leave',payload:{peerId:localPeerId}}).catch(() => {});
+}
+window.addEventListener('pagehide', stopCall);
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+
 async function endSession() {
     if (!confirm('לסיים את שיחת הוידאו?')) return;
-    clearInterval(timerInterval);
+    stopCall();
     removeDemoRoom(roomId);
 
     // סגירת החדר ב-DB (רק בעל החדר, לא מצב סמוי)
-    if (vsSupabase && vsUserId && sessionMode !== 'stealth') {
+    if (vsSupabase && vsUserId && sessionMode === 'shiur_teacher') {
         try {
             await vsSupabase.from('live_rooms')
                 .update({ is_active: false, ended_at: new Date().toISOString() })
@@ -712,30 +750,15 @@ async function endSession() {
         } catch(e) { console.warn('Failed to close room in DB:', e); }
     }
 
-    // הודעת עזיבה ל-peers
-    if (signalChannel) {
-        try {
-            await signalChannel.send({
-                type: 'broadcast', event: 'peer_leave',
-                payload: { peerId: localPeerId }
-            });
-        } catch(e) {}
+    if (sessionMode === 'shiur_viewer' && shiurCtrlChannel) {
+        await shiurCtrlChannel.send({ type:'broadcast', event:'viewer_leave', payload:{ userId:myViewerId } }).catch(() => {});
     }
-
-    // עצור כל ה-tracks
-    if (localStream) localStream.getTracks().forEach(t => t.stop());
-    if (screenStream) screenStream.getTracks().forEach(t => t.stop());
-
-    // סגור כל חיבורי peer
-    Object.keys(peerConns).forEach(closePeer);
-
+    await leaveSignal;
     // נתק ערוצי Supabase
     const channels = [signalChannel, wbChannel, chatChannel, shiurCtrlChannel, shiurUpdatesChannel];
     channels.forEach(ch => { if (ch) { try { vsSupabase.removeChannel(ch); } catch(e){} } });
 
-    if (sessionMode === 'shiur_viewer' && shiurCtrlChannel) {
-        try { shiurCtrlChannel.send({ type: 'broadcast', event: 'viewer_leave', payload: { userId: myViewerId } }); } catch(e) {}
-    }
+
 
     window.location.href = 'portal.html#chavrutas';
 }
@@ -1302,7 +1325,7 @@ function initShiurChannel() {
             if (sessionMode === 'shiur_viewer' && payload.userId === myViewerId) {
                 isMicGranted = true;
                 setViewerMicLock(false);
-                vsToast('<i class="fas fa-microphone" style="color:var(--md-primary);"></i> המשדר פתח לך מיקרופון');
+                vsToast('<i class="fas fa-microphone" style="color:var(--md-primary);"></i> ניתן להפעיל את המיקרופון בלחיצה');
                 isHandRaised = false;
                 document.getElementById('btnHand').style.background = '';
             }
@@ -1379,12 +1402,14 @@ function broadcastShiurCtrl(event, payload) {
 function setViewerMicLock(locked) {
     // שליטה אמיתית ב-tracks
     if (localStream) {
-        localStream.getAudioTracks().forEach(t => { t.enabled = !locked; });
-        localStream.getVideoTracks().forEach(t => { t.enabled = !locked; });
+        localStream.getAudioTracks().forEach(t => { t.enabled = false; });
+        localStream.getVideoTracks().forEach(t => { t.enabled = false; });
     }
-    isMicMuted = locked;
-    isCameraOff = locked;
+    isMicMuted = true;
+    isCameraOff = true;
 
+    document.getElementById('btnShare').disabled = locked;
+    if (locked && isSharing) _stopScreenShare();
     const btnMic  = document.getElementById('btnMic');
     const btnCam  = document.getElementById('btnCamera');
     const notice  = document.getElementById('viewerMicLockNotice');
@@ -1392,17 +1417,17 @@ function setViewerMicLock(locked) {
     const camIcon = document.getElementById('cameraIcon');
 
     if (btnMic) {
-        btnMic.disabled = locked;
+        btnMic.disabled = locked || !localStream?.getAudioTracks().length;
         btnMic.style.opacity = locked ? '0.4' : '1';
         btnMic.title = locked ? 'מיקרופון נעול — הרם יד לבקשת רשות' : 'מיקרופון';
     }
     if (btnCam) {
-        btnCam.disabled = locked;
+        btnCam.disabled = locked || !localStream?.getVideoTracks().length;
         btnCam.style.opacity = locked ? '0.4' : '1';
         btnCam.title = locked ? 'מצלמה נעולה' : 'מצלמה';
     }
-    if (micIcon) micIcon.className = locked ? 'fas fa-microphone-slash' : 'fas fa-microphone';
-    if (camIcon) camIcon.className = locked ? 'fas fa-video-slash' : 'fas fa-video';
+    if (micIcon) micIcon.className = 'fas fa-microphone-slash';
+    if (camIcon) camIcon.className = 'fas fa-video-slash';
     if (notice)  notice.style.display = locked ? 'flex' : 'none';
 }
 
@@ -1565,7 +1590,7 @@ async function createShiurRoom() {
 
     if (!title) { vsToast('יש להזין כותרת לשיעור'); return; }
 
-    const newRoomId = 'beithamidrash-shiur-' + Date.now();
+    const newRoomId = crypto.randomUUID();
     const shiurRoom = {
         id: newRoomId,
         book,
@@ -1609,7 +1634,7 @@ async function createShiurRoom() {
 
 // ===== ניהול חדרי וידאו =====
 function generateRoomId() {
-    return 'beithamidrash-' + Math.random().toString(36).substr(2, 9);
+    return crypto.randomUUID();
 }
 
 function getDemoRooms() {

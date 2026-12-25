@@ -337,9 +337,9 @@ const uniquePartners = new Map();
                             <span class="text-[10px] font-bold">ספר</span>
                         </button>
                     </div>
-                    <button class="btn-video-call" onclick="openVideoStudy('${partnerId}','${safeBook}','${safeName}')" title="שיחות וידאו אינן זמינות כרגע" style="opacity:0.45;cursor:not-allowed;">
-                        <i class="fas fa-video-slash"></i>
-                        וידאו — בקרוב
+                    <button class="btn-video-call" onclick="openVideoStudy('${partnerId}','${safeBook}','${safeName}')" title="שליחת הזמנה לשיחת וידאו">
+                        <i class="fas fa-video"></i>
+                        שיחת וידאו
                     </button>
                     <button class="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-bold hover:bg-red-50 transition-colors text-sm flex items-center justify-center gap-2" onclick="cancelChavruta('${partnerId}')">
                         <i class="fas fa-times-circle text-base"></i>
@@ -453,5 +453,5 @@ function startAddNewChavrutaFlow() {
 
 // ===== שיחת וידאו =====
 function openVideoStudy(partnerId, book, partnerName) {
-    showToast('שיחות וידאו אינן זמינות כרגע', 'info');
+    return sendVideoCallInvite(partnerId, partnerName, book);
 }

@@ -3,20 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<!-- === להפעלת חסימת שיחות הווידאו מחדש, שחרר את הבלוק הבא:
-<script>
-(function() {
-    document.addEventListener('DOMContentLoaded', function() {
-        document.body.style.overflow = 'hidden';
-        var overlay = document.createElement('div');
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f8f9fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;font-family:Assistant,sans-serif;text-align:center;padding:2rem;';
-        overlay.innerHTML = '<div style="width:80px;height:80px;background:var(--md-surface);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:var(--md-muted);"><i class="fas fa-video-slash"></i></div><h1 style="font-size:1.6rem;font-weight:800;color:var(--md-primary);margin:0;">שיחות וידאו</h1><p style="color:var(--md-muted);font-size:1rem;margin:0;">פונקציה זו אינה זמינה כעת</p><div style="background:var(--md-surface);border:1px solid var(--md-outline);border-radius:1rem;padding:0.75rem 1.5rem;display:flex;align-items:center;gap:0.6rem;color:var(--md-primary);font-weight:700;font-size:0.95rem;"><span style="color:var(--md-primary);font-size:1rem;">&#9201;</span> בקרוב</div><a href="portal.html" style="margin-top:0.5rem;background:var(--md-primary-container);color:var(--md-ink);padding:10px 28px;border-radius:12px;font-weight:700;font-size:0.95rem;text-decoration:none;">חזרה לבית המדרש</a>';
-        document.body.appendChild(overlay);
-    });
-})();
-</script>
-=== סוף קוד חסימה === -->
-<meta http-equiv="Permissions-Policy" content="camera=*, microphone=*, display-capture=*">
+<meta name="referrer" content="same-origin">
 <title>שיעורים חיים וחברותא בוידאו | בית המדרש הדיגיטלי</title>
 <meta name="description" content="הצטרף לשיעורי תורה חיים עם מגידי שיעור מוסמכים או מצא חברותא לשיחת וידאו ולימוד משותף בזמן אמת.">
 <meta name="robots" content="index, follow">
@@ -335,8 +322,8 @@ body {
     0%,100% { transform: scale(1); opacity: 0.6; }
     50%      { transform: scale(1.08); opacity: 1; }
 }
-.waiting-text { color: #475569; font-size: 0.88rem; font-weight: 600; }
-.waiting-sub  { color: #334155; font-size: 0.75rem; }
+.waiting-text { color: #e2e8f0; font-size: 0.88rem; font-weight: 600; }
+.waiting-sub  { color: #cbd5e1; font-size: 0.75rem; }
 
 /* ===== פקדי וידאו - בשפת עיצוב הדשבורד ===== */
 .vs-controls {
@@ -1218,7 +1205,7 @@ body {
     <header class="vs-header">
         <a href="portal.html" class="vs-header-logo" title="חזור לאתר">
             <img src="logo-remove.png" alt="בית המדרש" onerror="this.style.display='none'">
-            <span style="color:var(--primary); font-size:0.9rem; font-weight:800;" id="headerLogoText">בית המדרש</span>
+            <span style="color:var(--primary); font-size:0.9rem; font-weight:800;" id="headerLogoText">בית המדרש<small style="display:block;font-size:11px;font-weight:400">קובעים עתים לתורה</small></span>
         </a>
         <div class="vs-header-divider"></div>
         <div class="vs-header-info">
@@ -1269,7 +1256,8 @@ body {
                 <div id="waitingOverlay">
                     <div class="waiting-icon"><i class="fas fa-video"></i></div>
                     <div class="waiting-text">ממתין לחיבור...</div>
-                    <div class="waiting-sub" id="waitingSub">מחפש משתתפים בחדר</div>
+                    <div class="waiting-sub" role="status" id="waitingSub">מחפש משתתפים בחדר</div>
+                    <button id="retryCall" hidden onclick="location.reload()" style="border:0;border-radius:16px;cursor:pointer;padding:10px 18px">חיבור מחדש</button>
                 </div>
             </div>
 
@@ -1588,6 +1576,6 @@ body {
 <!-- ===== Toast ===== -->
 <div id="vsToast"></div>
 
-<script src="video-study.js?v=fbeb5a1fe3a0"></script>
+<script src="video-study.js?v=rtc26"></script>
 </body>
 </html>

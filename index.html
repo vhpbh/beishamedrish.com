@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="בחר סדר לימוד שמתאים לזמן שלך, חפש חברותא באזור שלך וסמן עד היכן למדת בגמרא, במשנה, ברמב״ם או בהלכה.">
 <meta name="theme-color" content="#385c83"><title>בית המדרש | סדר לימוד אישי, הדף היומי וחיפוש חברותא</title><link rel="icon" type="image/png" href="assets/beit-hamidrash-logo.png"><link rel="apple-touch-icon" href="assets/beit-hamidrash-logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="landing-theme.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="landing-theme.css?v=2"><link rel="stylesheet" href="path-carousel.css">
 <link rel="canonical" href="https://beishamedrish.com/">
 <script>
   // Keep existing portal links and authentication callbacks working.
@@ -40,32 +40,33 @@
 <section class="paths section" id="paths" aria-labelledby="paths-title">
   <div class="path-intro"><span class="eyebrow">מסלולי לימוד</span><h2 id="paths-title">מה נלמד היום?</h2>
 <p>אפשר להצטרף למחזור קבוע עם לומדים נוספים, או לבחור את המסכת שתמיד רצית לסיים וללמוד בקצב שלך.</p>
-<a class="button green" href="portal.html#add">לבחירת מסלול</a></div>
-<div class="path-browser">
-<div class="tabs" role="tablist" aria-label="מסלולי לימוד"><button role="tab" id="tab-daf" aria-controls="daf" aria-selected="true" tabindex="0">הדף היומי</button>
-<button role="tab" id="tab-mishna" aria-controls="mishna" aria-selected="false" tabindex="-1">משנה יומית</button>
-<button role="tab" id="tab-rambam" aria-controls="rambam" aria-selected="false" tabindex="-1">רמב״ם יומי</button>
-<button role="tab" id="tab-halacha" aria-controls="halacha" aria-selected="false" tabindex="-1">הלכה יומית</button>
 </div>
-<div class="open-study-book">
-<article role="tabpanel" id="daf" aria-labelledby="tab-daf" class="book-page" tabindex="0" >
-<img src="assets/learning-paths/daf.webp" loading="lazy" alt="">
-<span class="book-page-title">עם לומדי הדף בכל העולם</span><h3>היום דף. מחר עוד דף.</h3><p>פתח את הגמרא בדף של היום. אחרי השיעור או הלימוד בחברותא, סמן את הדף וראה כמה כבר למדת מתחילת המסכת.</p></article>
-<article role="tabpanel" id="mishna" aria-labelledby="tab-mishna" class="book-page" tabindex="0" hidden>
-<img src="assets/learning-paths/mishna.webp" loading="lazy" alt="">
-<span class="book-page-title">סדר קצר אחרי התפילה</span><h3>משנה מצטרפת למשנה</h3><p>יש לך כמה דקות בין שחרית ליציאה לעבודה? קבע אותן למשנה יומית. כך תוכל להתקדם מפרק לפרק עד לסיום המסכת.</p></article>
-<article role="tabpanel" id="rambam" aria-labelledby="tab-rambam" class="book-page" tabindex="0" hidden>
-<img src="assets/learning-paths/rambam.webp" loading="lazy" alt="">
-<span class="book-page-title">סדר במשנה תורה</span><h3>מקיפים את התורה עם הרמב״ם</h3><p>למד את הפרקים של היום לפי המחזור שבחרת. סמן כל פרק שסיימת וראה אילו הלכות כבר הקפת.</p></article>
-<article role="tabpanel" id="halacha" aria-labelledby="tab-halacha" class="book-page" tabindex="0" hidden>
-<img src="assets/learning-paths/halacha.webp" loading="lazy" alt="">
-<span class="book-page-title">מהלימוד למעשה</span><h3>מה מברכים על זה?</h3><p>שאלות בהלכות ברכות, שבת ותפילה פוגשות אותנו בכל יום. קבע כמה דקות ביום ללימוד ההלכות שנוגעות לך למעשה.</p></article>
-
-<div class="book-page summary-page"><span class="book-ribbon"></span>
-<div>הסדר שלי | <strong id="selected-name">הדף היומי</strong></div>
-<h3>לפני שסוגרים את הספר</h3>
-<p>חוזרים על עיקר הלימוד <br>· <br>מסמנים עד היכן הגענו <br>· <br>קובעים מתי ממשיכים</p>
-<div class="book-mantra">עוד יום של לימוד בדרך לסיום.</div></div></div></div>
+  <div class="path-carousel" role="region" aria-roledescription="קרוסלה" aria-label="מסלולי לימוד">
+    <div class="path-deck" id="path-deck" tabindex="0" aria-label="כרטיסי מסלולים. אפשר לעבור בחיצים, בגלילה או בגרירה.">
+      <article class="path-card" data-path="daf" data-index="0" aria-roledescription="כרטיס" aria-label="הדף היומי">
+        <div class="path-card-art"><img src="assets/learning-paths/daf.webp" alt="ספר גמרא פתוח באור חלון רך" width="900" height="600" loading="lazy" decoding="async"><span class="path-card-chip">הדף היומי</span></div>
+        <div class="path-card-copy"><span class="path-card-kicker">עם לומדי הדף בכל העולם</span><h3>היום דף. מחר עוד דף.</h3><p>פתח את הגמרא בדף של היום. אחרי השיעור או הלימוד בחברותא, סמן את הדף וראה כמה כבר למדת מתחילת המסכת.</p><a class="path-card-link" href="portal.html#add">לבחירת מסלול<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      </article>
+      <article class="path-card" data-path="mishna" data-index="1" aria-roledescription="כרטיס" aria-label="משנה יומית">
+        <div class="path-card-art"><img src="assets/learning-paths/mishna.webp" alt="שישה כרכי משנה וספר פתוח" width="900" height="600" loading="lazy" decoding="async"><span class="path-card-chip">משנה יומית</span></div>
+        <div class="path-card-copy"><span class="path-card-kicker">סדר קצר אחרי התפילה</span><h3>משנה מצטרפת למשנה</h3><p>יש לך כמה דקות בין שחרית ליציאה לעבודה? קבע אותן למשנה יומית. כך תוכל להתקדם מפרק לפרק עד לסיום המסכת.</p><a class="path-card-link" href="portal.html#add">לבחירת מסלול<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      </article>
+      <article class="path-card" data-path="rambam" data-index="2" aria-roledescription="כרטיס" aria-label="רמב״ם יומי">
+        <div class="path-card-art"><img src="assets/learning-paths/rambam.webp" alt="דיוקן אמנותי של הרמב״ם בהשראת איקונוגרפיה מסורתית" width="900" height="600" loading="eager" decoding="async"><span class="path-card-chip">רמב״ם יומי</span></div>
+        <div class="path-card-copy"><span class="path-card-kicker">סדר במשנה תורה</span><h3>מקיפים את התורה עם הרמב״ם</h3><p>למד את הפרקים של היום לפי המחזור שבחרת. סמן כל פרק שסיימת וראה אילו הלכות כבר הקפת.</p><a class="path-card-link" href="portal.html#add">לבחירת מסלול<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      </article>
+      <article class="path-card" data-path="halacha" data-index="3" aria-roledescription="כרטיס" aria-label="הלכה יומית">
+        <div class="path-card-art"><img src="assets/learning-paths/halacha.webp" alt="ספר הלכה פתוח עם כוס קידוש וכלי זכוכית" width="900" height="600" loading="lazy" decoding="async"><span class="path-card-chip">הלכה יומית</span></div>
+        <div class="path-card-copy"><span class="path-card-kicker">מהלימוד למעשה</span><h3>מה מברכים על זה?</h3><p>שאלות בהלכות ברכות, שבת ותפילה פוגשות אותנו בכל יום. קבע כמה דקות ביום ללימוד ההלכות שנוגעות לך למעשה.</p><a class="path-card-link" href="portal.html#add">לבחירת מסלול<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      </article>
+      <article class="path-card" data-path="personal" data-index="4" aria-roledescription="כרטיס" aria-label="מסלול אישי">
+        <div class="path-card-art"><img src="assets/learning-paths/personal.webp" alt="מחברת לימוד פתוחה ומצפן זכוכית" width="900" height="600" loading="lazy" decoding="async"><span class="path-card-chip">מסלול אישי</span></div>
+        <div class="path-card-copy"><span class="path-card-kicker">בקצב שלכם, בדרך שלכם</span><h3>הספר שבחרתם.<br>הקביעות שלכם.</h3><p>בוחרים ספר ויעד, ומתקדמים בקצב שמתאים לכם.</p><a class="path-card-link" href="portal.html#add">בונים מסלול אישי<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      </article>
+    </div>
+    <div class="path-carousel-controls"><button type="button" class="path-arrow" id="path-previous" aria-label="המסלול הקודם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="path-dots" aria-label="בחירת מסלול"><button type="button" data-path-index="0" aria-label="הדף היומי" aria-pressed="false"><span></span></button><button type="button" data-path-index="1" aria-label="משנה יומית" aria-pressed="false"><span></span></button><button type="button" data-path-index="2" aria-label="רמב״ם יומי" aria-pressed="true"><span></span></button><button type="button" data-path-index="3" aria-label="הלכה יומית" aria-pressed="false"><span></span></button><button type="button" data-path-index="4" aria-label="מסלול אישי" aria-pressed="false"><span></span></button></div><button type="button" class="path-arrow" id="path-next" aria-label="המסלול הבא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <p class="path-carousel-hint">בחרו כרטיס, גררו או עברו בעזרת החיצים</p><span class="path-sr-only" id="path-announcement" aria-live="polite" aria-atomic="true"></span>
+  </div>
 </section>
 <section class="quote" aria-label="דברי חיזוק">
 <div aria-live="polite">
@@ -77,6 +78,6 @@
 </section>
 <section class="faq section" id="questions"><div><div class="eyebrow">שאלות ותשובות</div><h2>לפני שקובעים סדר</h2></div><div class="questions"><div class="faq-item"><h3><button class="faq-trigger" id="faq-question-1" aria-expanded="true" aria-controls="faq-answer-1"><span>אני כבר לומד בשיעור קבוע. מה זה ייתן לי?</span><span class="faq-toggle" aria-hidden="true"></span></button></h3><div class="faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-question-1" aria-hidden="false"><div class="faq-answer-inner"><p>תוכל לסמן אחרי כל שיעור מה למדת, לראות כמה מהמסכת כבר סיימת ולדעת מהיכן להתחיל את החזרה.</p></div></div></div><div class="faq-item"><h3><button class="faq-trigger" id="faq-question-2" aria-expanded="false" aria-controls="faq-answer-2"><span>צריך להצטרף דווקא לדף היומי?</span><span class="faq-toggle" aria-hidden="true"></span></button></h3><div class="faq-answer" id="faq-answer-2" role="region" aria-labelledby="faq-question-2" aria-hidden="true" inert><div class="faq-answer-inner"><p>אפשר גם לבחור ספר וטווח לימוד משלך. למשל, להתחיל במסכת ברכות וללמוד עמוד בכל ערב.</p></div></div></div><div class="faq-item"><h3><button class="faq-trigger" id="faq-question-3" aria-expanded="false" aria-controls="faq-answer-3"><span>אפשר לחפש חברותא באזור שלי?</span><span class="faq-toggle" aria-hidden="true"></span></button></h3><div class="faq-answer" id="faq-answer-3" role="region" aria-labelledby="faq-question-3" aria-hidden="true" inert><div class="faq-answer-inner"><p>כן. בחר בחיפוש החברותות את האזור ואת דרך הלימוד המועדפת עליך. את הזמן והמקום תקבעו ביניכם.</p></div></div></div><div class="faq-item"><h3><button class="faq-trigger" id="faq-question-4" aria-expanded="false" aria-controls="faq-answer-4"><span>איך קובעים את הסדר הראשון?</span><span class="faq-toggle" aria-hidden="true"></span></button></h3><div class="faq-answer" id="faq-answer-4" role="region" aria-labelledby="faq-question-4" aria-hidden="true" inert><div class="faq-answer-inner"><p>לחץ על ״לבחירת סדר לימוד״, היכנס לחשבון או הירשם ובחר מסלול קבוע או ספר ללימוד אישי.</p></div></div></div></div></section>
 <section class="final-cta"><h2>איזו מסכת היית רוצה לסיים?</h2><p>בחר אותה היום וקבע מתי אתה פותח את הדף הראשון.</p><a class="button gold" href="portal.html#add">לבחירת סדר לימוד</a></section>
-</main><footer class="site-footer"><div class="footer-brand"><a class="brand" href="#"><img class="brand-logo" src="assets/beit-hamidrash-logo.png" alt="לוגו בית המדרש" width="58" height="58"><span>בית המדרש<small>קובעים עתים לתורה</small></span></a></div><nav class="footer-navigation" aria-label="ניווט בתחתית האתר"><span class="footer-nav-title">באתר</span><a href="#">חזרה למעלה</a><a href="#possibilities">איך זה עובד?</a><a href="#study-experience-title">חוזרים לסדר</a><a href="#paths">מסלולי לימוד</a><a href="#questions">שאלות ותשובות</a></nav><div class="footer-portal"><p>כבר יש לך סדר? היכנס כדי לראות איפה אחזת.</p><a class="button green" href="portal.html">כניסה לבית המדרש</a></div></footer><div class="site-credit"><a class="developer-credit" href="https://moshelavi.github.io/PIXEL-TECH/" target="_blank" rel="noopener noreferrer" aria-label="הלימוד שלהם. הפיקסלים שלנו. נבנה על ידי PIXEL TECH — נפתח בלשונית חדשה"><span class="developer-tagline">הלימוד שלהם. הפיקסלים שלנו.</span><span class="developer-signature"><span>נבנה על ידי</span><span class="developer-brand" dir="ltr"><img src="assets/pixel-tech-logo.png" alt="" width="34" height="32" loading="lazy"><span>PIXEL TECH</span></span></span></a></div><script src="landing.js"></script>
+</main><footer class="site-footer"><div class="footer-brand"><a class="brand" href="#"><img class="brand-logo" src="assets/beit-hamidrash-logo.png" alt="לוגו בית המדרש" width="58" height="58"><span>בית המדרש<small>קובעים עתים לתורה</small></span></a></div><nav class="footer-navigation" aria-label="ניווט בתחתית האתר"><span class="footer-nav-title">באתר</span><a href="#">חזרה למעלה</a><a href="#possibilities">איך זה עובד?</a><a href="#study-experience-title">חוזרים לסדר</a><a href="#paths">מסלולי לימוד</a><a href="#questions">שאלות ותשובות</a></nav><div class="footer-portal"><p>כבר יש לך סדר? היכנס כדי לראות איפה אחזת.</p><a class="button green" href="portal.html">כניסה לבית המדרש</a></div></footer><div class="site-credit"><a class="developer-credit" href="https://moshelavi.github.io/PIXEL-TECH/" target="_blank" rel="noopener noreferrer" aria-label="הלימוד שלהם. הפיקסלים שלנו. נבנה על ידי PIXEL TECH — נפתח בלשונית חדשה"><span class="developer-tagline">הלימוד שלהם. הפיקסלים שלנו.</span><span class="developer-signature"><span>נבנה על ידי</span><span class="developer-brand" dir="ltr"><img src="assets/pixel-tech-logo.png" alt="" width="34" height="32" loading="lazy"><span>PIXEL TECH</span></span></span></a></div><script src="landing.js?v=2"></script><script src="path-carousel.js"></script>
 
 </body></html>

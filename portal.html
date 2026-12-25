@@ -284,11 +284,11 @@
     <script src="ui-logic.js?v=e873db6a7af7"></script>
     <script src="ui.js?v=06cb35d0fa36"></script>
     <script src="goals.js?v=3132ca8ecf04"></script>
-    <script src="chavruta.js?v=7c801a51b7cd"></script>
-    <script src="chat.js?v=d391784134cf"></script>
+    <script src="chavruta.js?v=rtc26"></script>
+    <script src="chat.js?v=rtc26"></script>
     <script src="shop.js?v=64d431c3a65b"></script>
 
-    <script src="script.js?v=2283fdf50e87"></script>
+    <script src="script.js?v=rtc26"></script>
 
     <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
 
@@ -486,17 +486,17 @@
             opacity: 1;
         }
     </style>
-<link rel="stylesheet" href="material3.css?v=f2a1170ca972">
+<link rel="stylesheet" href="material3.css?v=rtc26">
 <script src="material3.js?v=0966e307a227" defer></script>
 <script src="interface-polish.js?v=f93d37397ed1" defer></script>
 </head>
 
 <body class="m3-app">
-<a class="m3-skip" href="#main-content">דילוג לתוכן</a><aside class="m3-rail" aria-label="ניווט ראשי"><a class="m3-brand" href="#dashboard" onclick="event.preventDefault();switchScreen('dashboard')"><img src="logo-remove.png" alt="" width="42" height="42"><span>בית המדרש<small>תורה. קביעות. חברותא.</small></span></a><button class="m3-new" onclick="switchScreen('add')"><span class="material-icons-round">add</span>לימוד חדש</button><div class="m3-nav-label">בית של לימוד</div><nav><button class="m3-nav-link" data-screen="dashboard" onclick="switchScreen('dashboard')"><span class="material-icons-round">space_dashboard</span>מרחב הלימוד שלי</button><button class="m3-nav-link" data-screen="chavrutas" onclick="switchScreen('chavrutas')"><span class="material-icons-round">group</span>חברותות</button><button class="m3-nav-link" data-screen="calendar" onclick="switchScreen('calendar')"><span class="material-icons-round">calendar_month</span>לוח הלימוד</button><button class="m3-nav-link" data-screen="leaderboard" onclick="switchScreen('leaderboard')"><span class="material-icons-round">emoji_events</span>לומדים מובילים</button><button class="m3-nav-link" data-screen="chats" onclick="switchScreen('chats')"><span class="material-icons-round">forum</span>הודעות</button><button class="m3-nav-link" data-screen="archive" onclick="switchScreen('archive')"><span class="material-icons-round">inventory_2</span>הארכיון שלי</button><button class="m3-nav-link" data-screen="shop" onclick="switchScreen('shop')"><span class="material-icons-round">storefront</span>חנות הזוזים</button></nav><div class="m3-rail-bottom"><div class="m3-rail-note"><span class="material-icons-round">spa</span><p>קצת בכל יום,<br><strong>דרך גדולה יחד.</strong></p></div><button class="m3-nav-link" onclick="toggleDarkMode(event)" aria-label="החלפת מצב בהיר וכהה"><span class="material-icons-round">contrast</span>מראה האתר</button><button class="m3-nav-link" onclick="openSuggestionModal()"><span class="material-icons-round">chat_bubble_outline</span>יש לכם רעיון?</button></div></aside>
+<a class="m3-skip" href="#main-content">דילוג לתוכן</a><aside class="m3-rail" aria-label="ניווט ראשי"><a class="m3-brand" href="#dashboard" onclick="event.preventDefault();switchScreen('dashboard')"><img src="logo-remove.png" alt="" width="42" height="42"><span>בית המדרש<small>קובעים עתים לתורה</small></span></a><button class="m3-new" onclick="switchScreen('add')"><span class="material-icons-round">add</span>לימוד חדש</button><div class="m3-nav-label">בית של לימוד</div><nav><button class="m3-nav-link" data-screen="dashboard" onclick="switchScreen('dashboard')"><span class="material-icons-round">space_dashboard</span>מרחב הלימוד שלי</button><button class="m3-nav-link" data-screen="chavrutas" onclick="switchScreen('chavrutas')"><span class="material-icons-round">group</span>חברותות</button><button class="m3-nav-link" data-screen="calendar" onclick="switchScreen('calendar')"><span class="material-icons-round">calendar_month</span>לוח הלימוד</button><button class="m3-nav-link" data-screen="leaderboard" onclick="switchScreen('leaderboard')"><span class="material-icons-round">emoji_events</span>לומדים מובילים</button><button class="m3-nav-link" data-screen="chats" onclick="switchScreen('chats')"><span class="material-icons-round">forum</span>הודעות</button><button class="m3-nav-link" data-screen="archive" onclick="switchScreen('archive')"><span class="material-icons-round">inventory_2</span>הארכיון שלי</button><button class="m3-nav-link" data-screen="shop" onclick="switchScreen('shop')"><span class="material-icons-round">storefront</span>חנות הזוזים</button></nav><div class="m3-rail-bottom"><div class="m3-rail-note"><span class="material-icons-round">spa</span><p>קצת בכל יום,<br><strong>דרך גדולה יחד.</strong></p></div><button class="m3-nav-link" onclick="toggleDarkMode(event)" aria-label="החלפת מצב בהיר וכהה"><span class="material-icons-round">contrast</span>מראה האתר</button><button class="m3-nav-link" onclick="openSuggestionModal()"><span class="material-icons-round">chat_bubble_outline</span>יש לכם רעיון?</button></div></aside>
     <!-- Splash / Loading Screen -->
     <div id="app-splash" style="position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;pointer-events:none;">
         <img src="logo-remove.png" alt="בית המדרש" style="height:90px;width:auto;" onerror="this.style.display='none'">
-        <div id="splash-title" style="font-size:2rem;font-weight:900;font-family:'Assistant',sans-serif;letter-spacing:-0.5px;">בית המדרש</div>
+        <div id="splash-title" style="font-size:2rem;font-weight:900;font-family:'Assistant',sans-serif;letter-spacing:-0.5px;">בית המדרש<small style="display:block;font-size:11px;line-height:1.5;font-weight:400;text-align:center">קובעים עתים לתורה</small></div>
         <div style="width:140px;height:4px;border-radius:999px;overflow:hidden;position:relative;" id="splash-track">
             <div style="position:absolute;top:0;height:100%;width:56px;border-radius:999px;background:var(--md-primary-container);animation:splash-slide 1.1s ease-in-out infinite;"></div>
         </div>
@@ -1051,7 +1051,7 @@
                 <img src="logo-remove.png" alt="בית המדרש" style="height:100px; margin-bottom:1.5rem;" class="auth-logo-img">
                 <div class="auth-logo-text">
                     <h1 style="margin:0;font-size:2.4rem;font-weight:900;color:var(--md-primary);line-height:1.1;">בית המדרש</h1>
-                    <p style="margin:0.5rem 0 0;color:var(--md-primary);font-size:1rem;font-weight:600;">ברוכים הבאים להיכל התורה</p>
+                    <p style="margin:0.5rem 0 0;color:var(--md-primary);font-size:1rem;font-weight:600;">קובעים עתים לתורה</p>
                 </div>
                 <div style="margin-top:2rem;display:flex;flex-direction:column;gap:0.75rem;">
                     <div style="display:flex;align-items:center;gap:0.75rem;color:var(--md-primary);font-size:0.9rem;">
@@ -1245,7 +1245,7 @@
                 <div class="header-title-wrapper"
                     onclick="switchScreen('dashboard', document.querySelector('.floating-nav-item'))"
                     style="cursor: pointer; display: flex; align-items: center; gap: 12px;">
-                    <img src="logo-remove.png" id="mainHeaderLogo" alt="בית המדרש"
+                    <img src="logo-remove.png" id="mainHeaderLogo" alt="בית המדרש | קובעים עתים לתורה" title="בית המדרש | קובעים עתים לתורה"
                         style="height: 50px; vertical-align: middle;">
                     <div style="display: flex; flex-direction: column; justify-content: center;">
                         <h1 id="headerTitle" class="header-main-title"
@@ -1282,8 +1282,8 @@
             </div>
 
             <div class="header-group-right">
-                <button id="btn-video-classes" class="btn-video-header" onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" title="שיעורי וידאו — בקרוב" style="position:relative;opacity:0.5;cursor:not-allowed;">
-                    <i class="fas fa-play-circle"></i> <span class="video-btn-text">שיעורי וידאו</span>
+                <button id="btn-video-classes" class="btn-video-header" onclick="switchScreen('video-sessions')" title="שיחות וידאו ושיעורים חיים" style="position:relative;">
+                    <i class="fas fa-play-circle"></i> <span class="video-btn-text">שיחות וידאו</span>
                 </button>
                 <button class="btn-donate-header" onclick="openDonationModal()"><i class="fas fa-crown"></i> מנוי /
                     תרומה</button>
@@ -1291,8 +1291,8 @@
                     style="display:none; position:relative;">
                     <i class="fas fa-crown" style="color:var(--md-primary); font-size:1.1rem;"></i>
                 </button>
-                <button class="btn-video-mobile header-action-btn" onclick="showToast('שיחות וידאו אינן זמינות כרגע','info')" title="שיעורי וידאו — בקרוב"
-                    style="display:none; position:relative; opacity:0.5; cursor:not-allowed;">
+                <button class="btn-video-mobile header-action-btn" onclick="switchScreen('video-sessions')" title="שיחות וידאו ושיעורים חיים"
+                    style="display:none; position:relative;">
                     <i class="fas fa-play-circle" style="color:var(--md-muted); font-size:1.1rem;"></i>
                 </button>
                 <div id="notif-container" class="header-action-btn" onclick="toggleNotifications()">

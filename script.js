@@ -2603,7 +2603,11 @@ async function renderVideoSessions() {
                 <i class="fas fa-plus"></i> פתח שיעור חדש
             </button>
         </div>
-        <div id="video-sessions-live-list" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="margin:0 0 20px;display:flex;flex-wrap:wrap;gap:12px">
+            <button class="btn" onclick="window.open('video-study.html?room='+crypto.randomUUID(), '_blank', 'noopener')">פתיחת שיחה עם קישור להזמנה</button>
+            <button class="btn" onclick="switchScreen('chavrutas')">הזמנת חברותא</button>
+        </div>
+        <div id="video-sessions-live-list"  style="display:flex;flex-direction:column;gap:12px;">
             <div style="text-align:center;padding:2rem;color:var(--md-muted);"><i class="fas fa-circle-notch fa-spin" style="font-size:1.5rem;"></i></div>
         </div>
     </div>`;
@@ -2619,7 +2623,8 @@ async function renderVideoSessions() {
         const listEl = document.getElementById('video-sessions-live-list');
         if (!listEl) return;
 
-        if (error || !data || data.length === 0) {
+        if (error) throw error;
+        if (!data || data.length === 0) {
             listEl.innerHTML = `
                 <div style="background:var(--bg,#f8fafc);border:1px solid var(--border-color,#e2e8f0);border-radius:12px;padding:2rem;text-align:center;color:var(--md-muted);">
                     <i class="fas fa-video" style="font-size:2rem;margin-bottom:0.75rem;display:block;color:var(--md-primary);"></i>
@@ -2630,7 +2635,7 @@ async function renderVideoSessions() {
         }
 
         listEl.innerHTML = data.map(room => `
-            <div style="background:var(--card-bg,#fff);border:1px solid var(--border-color,#e2e8f0);border-radius:14px;padding:1rem 1.25rem;display:flex;align-items:center;gap:14px;cursor:pointer;transition:box-shadow 0.15s;" onclick="joinVideoSession('${room.id}')" onmouseenter="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.09)'" onmouseleave="this.style.boxShadow='none'">
+            <div style="background:var(--card-bg,#fff);border:1px solid var(--border-color,#e2e8f0);border-radius:14px;padding:1rem 1.25rem;display:flex;align-items:center;gap:14px;cursor:pointer;transition:box-shadow 0.15s;" data-room="${encodeURIComponent(room.id)}" data-book="${encodeURIComponent(room.book || 'שיעור')}" onclick="joinVideoSession(decodeURIComponent(this.dataset.room),decodeURIComponent(this.dataset.book))" onmouseenter="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.09)'" onmouseleave="this.style.boxShadow='none'">
                 <div style="width:48px;height:48px;background:var(--md-surface);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                     <i class="fas fa-chalkboard-teacher" style="color:var(--md-primary);font-size:1.2rem;"></i>
                 </div>
@@ -2649,38 +2654,17 @@ async function renderVideoSessions() {
     }
 }
 
-function joinVideoSession(roomId) {
-    showToast('שיחות וידאו אינן זמינות כרגע', 'info');
+function joinVideoSession(room, book = 'שיעור') {
+    window.open('video-study.html?' + new URLSearchParams({room, book, mode:'shiur_viewer'}), '_blank', 'noopener');
 }
 
 function openCreateShiurFromMain() {
-    showToast('שיחות וידאו אינן זמינות כרגע', 'info');
+    if (!requireAuth()) return;
+    const book = prompt('שם השיעור הציבורי לשידור חי');
+    if (!book?.trim()) return;
+    const room = crypto.randomUUID();
+    window.open('video-study.html?' + new URLSearchParams({room, book:book.trim(), mode:'shiur_teacher'}), '_blank', 'noopener');
 }
-
-/* === להפעלת מסך "אינו זמין" מחדש, החלף את הפונקציות מעל בקוד הבא: ===
-
-function renderVideoSessions() {
-    const container = document.getElementById('videoSessionsList');
-    if (!container) return;
-    container.innerHTML = `
-    <main class="max-w-2xl mx-auto w-full px-4 py-16 flex flex-col items-center gap-6 text-center">
-        <div style="width:80px; height:80px; background:var(--md-surface); border-radius:50%; display:flex; align-items:center; justify-content:justify-content:center; font-size:2.5rem; color:var(--md-muted);">
-            <i class="fas fa-video-slash"></i>
-        </div>
-        <div>
-            <h2 style="font-size:1.5rem; font-weight:800; color:var(--text-main); margin-bottom:0.5rem;">שיחות וידאו</h2>
-            <p style="color:var(--md-muted); font-size:1rem;">פונקציה זו אינה זמינה כעת</p>
-        </div>
-        <div style="background:var(--md-surface); border:1px solid var(--md-outline); border-radius:1rem; padding:1rem 1.5rem; display:flex; align-items:center; gap:0.75rem; color:var(--md-primary); font-weight:700; font-size:0.95rem;">
-            <i class="fas fa-clock" style="color:var(--md-primary);"></i>
-            בקרוב
-        </div>
-    </main>`;
-}
-function joinVideoSession() { showToast('שיחות וידאו אינן זמינות כעת — בקרוב!', 'info'); }
-function openCreateShiurFromMain() { showToast('שיחות וידאו אינן זמינות כעת — בקרוב!', 'info'); }
-
-=== סוף קוד חסימה === */
 
 function formatDuration(startTime) {
     if (!startTime) return '';
@@ -4895,7 +4879,13 @@ function handleRealtimeMessage(payload) {
 
         const myEmail = getCurrentChatEmail().toLowerCase();
         const sender = newMsg.sender_email ? newMsg.sender_email.toLowerCase() : '';
-        const receiver = newMsg.receiver_email ? newMsg.receiver_email.toLowerCase() : '';
+        const connection = newMsg.connection_id && msgContent.startsWith('__VIDEO_INVITE__:') && chavrutaConnections.find(c => c.id === newMsg.connection_id);
+        const receiver = newMsg.receiver_email ? newMsg.receiver_email.toLowerCase() :
+            connection ? (newMsg.sender_id === currentUser?.id ? connection.email : myEmail) : '';
+        if (connection && newMsg.sender_id === connection.partnerId &&
+            !blockedUsers.includes(connection.email)) {
+            showToast('התקבלה הזמנה לשיחת וידאו בצ׳אט של החברותא', 'info');
+        }
 
         if (msgContent.includes('ref:')) {
             const refMatch = msgContent.match(/ref:(\d+)/);
@@ -4969,7 +4959,7 @@ if (receiver === myEmail) {
                     localStorage.setItem('torahApp_unread', JSON.stringify(unreadMessages));
                     updateChatBadge();
                     if (Notification.permission === "granted") {
-                        const plainMsg = msgContent.replace(/<[^>]*>?/gm, '');
+                        const plainMsg = msgContent.startsWith('__VIDEO_INVITE__:') ? 'הזמנה לשיחת וידאו' : msgContent.replace(/<[^>]*>?/gm, '');
                         new Notification(`הודעה חדשה מ-${senderDisplayName}`, { body: plainMsg, icon: "logo-remove.png" });
                     }
                     if (document.getElementById('screen-chavrutas').classList.contains('active')) renderChavrutas();
@@ -6427,16 +6417,35 @@ async function sendShiurAnnouncement() {
     } else showToast('שגיאה: ' + error.message, 'error');
 }
 
-async function sendShiurLinkAnnouncement() {
-    showToast('שיחות וידאו אינן זמינות כעת — בקרוב!', 'info');
+async function activeShiurLink() {
+    if (!requireAuth()) return;
+    const {data, error} = await supabaseClient.from('live_rooms').select('id,book')
+        .eq('host_user_id',currentUser.id).eq('is_public',true).eq('is_active',true)
+        .order('started_at',{ascending:false}).limit(1).maybeSingle();
+    if (error || !data) {
+        showToast(error ? 'שגיאה בטעינת הקישור' : 'אין לך כרגע שיעור ציבורי פעיל', 'info');
+        return;
+    }
+    return location.origin + '/video-study.html?' + new URLSearchParams({room:data.id,book:data.book,mode:'shiur_viewer'});
 }
 
-function copyShiurLink() {
-    showToast('שיחות וידאו אינן זמינות כעת — בקרוב!', 'info');
+async function sendShiurLinkAnnouncement() {
+    const url = await activeShiurLink();
+    if (!url || !confirm('לשלוח את הקישור לשיעור הציבורי לכל המשתמשים?')) return;
+    const field = document.getElementById('shiurAnnouncementText');
+    if (!field.value.includes(url)) field.value = (field.value.trim() + '\n' + url).trim();
+    await sendShiurAnnouncement();
+}
+
+async function copyShiurLink() {
+    const url = await activeShiurLink();
+    if (!url) return;
+    try { await navigator.clipboard.writeText(url); showToast('הקישור הועתק','success'); }
+    catch { prompt('קישור לשיעור',url); }
 }
 
 function startNewShiurFromManage() {
-    showToast('שיחות וידאו אינן זמינות כעת — בקרוב!', 'info');
+    openCreateShiurFromMain();
 }
 
 async function loadShiurAnnouncementHistory() {
