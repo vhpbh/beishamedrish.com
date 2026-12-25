@@ -3,13 +3,6 @@ const MATERIAL_ICON_MAP = {
   ad:'campaign','angle-double-left':'keyboard_double_arrow_left','angle-double-right':'keyboard_double_arrow_right',archive:'inventory_2','arrow-left':'arrow_back','arrow-right':'arrow_forward',at:'alternate_email',ban:'block',bell:'notifications',bold:'format_bold',bolt:'bolt',book:'book_2','book-open':'menu_book','box-open':'inventory_2',bullhorn:'campaign','calendar-alt':'calendar_month','calendar-check':'event_available','chalkboard-teacher':'co_present','chart-bar':'bar_chart','chart-pie':'pie_chart',check:'check','check-circle':'check_circle','chevron-down':'expand_more','chevron-left':'chevron_left','chevron-up':'expand_less',circle:'circle','circle-notch':'progress_activity','circle-xmark':'cancel','clipboard-list':'assignment',clock:'schedule',coins:'toll',columns:'view_column',comment:'chat_bubble_outline','comment-dots':'chat','comment-slash':'speaker_notes_off',comments:'forum',compress:'close_fullscreen','compress-arrows-alt':'close_fullscreen',crown:'workspace_premium',database:'database',desktop:'desktop_windows',dice:'casino','dice-d6':'casino',dove:'spa',download:'download',edit:'edit',ellipsis:'more_horiz','ellipsis-v':'more_vert',envelope:'mail',eraser:'ink_eraser','exclamation-circle':'error','exclamation-triangle':'warning',expand:'open_in_full','expand-arrows-alt':'open_in_full','external-link-alt':'open_in_new',eye:'visibility','eye-slash':'visibility_off','feather-alt':'history_edu',film:'movie',fire:'local_fire_department',flag:'flag',font:'text_fields',gavel:'gavel',gem:'diamond',gift:'redeem','glass-cheers':'celebration',globe:'language','graduation-cap':'school',hand:'front_hand','hand-holding-usd':'volunteer_activism','hand-paper':'front_hand',headset:'support_agent',heart:'favorite',highlighter:'ink_highlighter',history:'history',home:'home','hourglass-half':'hourglass_top',image:'image',inbox:'inbox','info-circle':'info',italic:'format_italic','layer-group':'layers',lightbulb:'lightbulb',link:'link','list-ul':'format_list_bulleted',lock:'lock','lock-open':'lock_open','mail-bulk':'mark_email_unread','map-marker-alt':'location_on','map-signs':'signpost',medal:'workspace_premium',microphone:'mic','microphone-slash':'mic_off',minus:'remove',moon:'dark_mode','network-wired':'hub','paint-brush':'brush','paper-plane':'send',pen:'edit',phone:'call','phone-slash':'call_end',play:'play_arrow','play-circle':'play_circle',plus:'add','plus-circle':'add_circle','question-circle':'help',radiation:'sensors',reply:'reply',robot:'smart_toy','satellite-dish':'satellite_alt',save:'save',scroll:'description',search:'search','share-alt':'share','shield-alt':'shield','sign-in-alt':'login','sign-out-alt':'logout','spell-check':'spellcheck',spinner:'progress_activity',star:'star','sticky-note':'sticky_note_2',store:'storefront',sun:'light_mode','sync-alt':'sync','th-large':'grid_view','thumbs-down':'thumb_down','thumbs-up':'thumb_up','ticket-alt':'confirmation_number',times:'close','times-circle':'cancel',tools:'construction',trash:'delete','trash-alt':'delete',trophy:'emoji_events',underline:'format_underlined',user:'person','user-circle':'account_circle','user-edit':'manage_accounts','user-friends':'group','user-minus':'person_remove','user-plus':'person_add','user-secret':'person_search','user-shield':'admin_panel_settings',users:'groups','users-cog':'manage_accounts',video:'videocam','video-slash':'videocam_off','volume-mute':'volume_off',wrench:'build',filter:'filter_alt',award:'workspace_premium',certificate:'verified',tag:'sell'
 };
 
-function renderVectorIcon(icon) {
-  const name = icon.textContent.trim();
-  if (!/^[a-z][a-z0-9_]*$/.test(name)) return;
-  if (icon.dataset.m3Vector !== name) icon.dataset.m3Vector = name;
-  if (!icon.classList.contains('m3-vector-icon')) icon.classList.add('m3-vector-icon');
-}
-
 function toggleZuzimHelp(event) {
   event.stopPropagation();
   const trigger=event.currentTarget || event.target.closest('.m3-balance-trigger');
@@ -27,7 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if(close) {
       if(action.textContent!=='close') action.textContent='close';
       action.classList.add('material-icons-round');
-      renderVectorIcon(action);
       if(!action.hasAttribute('aria-label')) action.setAttribute('aria-label','סגירת החלון');
     } else if(action.classList.contains('clear-search-btn')) action.setAttribute('aria-label','ניקוי החיפוש');
     if(action.tagName!=='BUTTON' && action.hasAttribute('onclick')) {action.tabIndex=0;action.setAttribute('role','button');}
@@ -52,7 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const glyph=MATERIAL_ICON_MAP[name] || 'circle';
     if(icon.textContent!==glyph) icon.textContent=glyph;
     if(!icon.classList.contains('m3-symbol-icon')) icon.classList.add('m3-symbol-icon');
-    renderVectorIcon(icon);
     if(icon.hasAttribute('title')) {
       if(!icon.hasAttribute('aria-label')) icon.setAttribute('aria-label',icon.title);
       icon.setAttribute('role','img');
@@ -71,15 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
     else if(icon.hasAttribute('data-unmapped-icon')) delete icon.dataset.unmappedIcon;
   };
   const scan = root => {
-    if(root.nodeType===Node.TEXT_NODE) {
-      if(root.parentElement?.matches('.material-icons-round,.m3-symbol-icon')) renderVectorIcon(root.parentElement);
-      return;
-    }
     if(root.nodeType!==Node.ELEMENT_NODE) return;
     if(root.matches('i[class*="fa-"]')) updateIcon(root);
     root.querySelectorAll('i[class*="fa-"]').forEach(updateIcon);
-    if(root.matches('.material-icons-round,.m3-symbol-icon')) renderVectorIcon(root);
-    root.querySelectorAll('.material-icons-round,.m3-symbol-icon').forEach(renderVectorIcon);
     if(root.matches('.close-modal[onclick],.clear-search-btn[onclick],span.material-icons-round[onclick],button')) updateAction(root);
     root.querySelectorAll('.close-modal[onclick],.clear-search-btn[onclick],span.material-icons-round[onclick],button').forEach(updateAction);
   };
@@ -91,11 +76,9 @@ document.addEventListener('DOMContentLoaded', () => {
     for(const record of records) {
       if(record.type==='attributes') {
         if(record.target.matches('i[class*="fa-"]')) updateIcon(record.target);
-        if(record.target.matches('.material-icons-round,.m3-symbol-icon')) renderVectorIcon(record.target);
-      } else if(record.type==='characterData') scan(record.target);
-      else record.addedNodes.forEach(scan);
+      } else record.addedNodes.forEach(scan);
     }
-  }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+  }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 
   const panels=[['grid-menu-dropdown','grid-menu-btn',336],['profile-dropdown','headerProfileBtn',320],['notif-dropdown','notif-container',340],['searchDropdown','generalSearchInput',600]]
     .map(([id,trigger,width])=>({panel:document.getElementById(id),trigger:document.getElementById(trigger),width,open:false}))
